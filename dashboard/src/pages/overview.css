@@ -24,7 +24,7 @@
 
 .rulings {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .rulings__side {
@@ -42,7 +42,7 @@
 
 .rulings__side h2 {
   color: var(--green);
-  font-size: 9.5rem;
+  font-size: min(9.5rem, 11.4vw);
   font-weight: 800;
   letter-spacing: -0.06em;
   line-height: 0.9;
