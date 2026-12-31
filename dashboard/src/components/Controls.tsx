@@ -1,72 +1,19 @@
 import { useId } from "react";
+import type { CSSProperties } from "react";
 
-export function Select({
-  label,
-  value,
-  options,
-  onChange,
-  helper,
-}: {
-  label: string;
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-  helper?: string;
-}) {
-  const id = useId();
+export function PlayButton({ playing, label, onClick }: { playing: boolean; label: string; onClick: () => void }) {
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <span className="field__helper">{helper ?? ""}</span>
-    </div>
+    <button type="button" className="play" onClick={onClick} aria-pressed={playing}>
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+        {playing ? <path d="M5 3h3.4v14H5zM11.6 3H15v14h-3.4z" /> : <path d="M5.5 3v14L17 10z" />}
+      </svg>
+      <span>{playing ? "Pause" : label}</span>
+    </button>
   );
 }
 
-export function NumberField({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-  helper,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  onChange: (value: number) => void;
-  helper?: string;
-}) {
-  const id = useId();
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        type="number"
-        inputMode="numeric"
-        value={value}
-        min={min}
-        max={max}
-        style={{ width: "6rem" }}
-        onChange={(event) => {
-          const next = Number(event.target.value);
-          if (Number.isFinite(next)) onChange(Math.min(max, Math.max(min, next)));
-        }}
-      />
-      <span className="field__helper">{helper ?? ""}</span>
-    </div>
-  );
-}
-
-export function ChipGroup<T extends string>({
+/** One choice out of a few, as real radio buttons so arrow keys work. */
+export function Choice<T extends string>({
   legend,
   value,
   options,
@@ -74,30 +21,33 @@ export function ChipGroup<T extends string>({
 }: {
   legend: string;
   value: T;
-  options: { value: T; label: string; swatch?: string }[];
+  options: { value: T; label: string }[];
   onChange: (value: T) => void;
 }) {
+  const name = useId();
   return (
     <fieldset className="field">
-      <legend>{legend}</legend>
-      <div className="chips">
+      <legend className="field__label">{legend}</legend>
+      <div className="choice">
         {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            className="chip"
-            aria-pressed={option.value === value}
-            onClick={() => onChange(option.value)}
-          >
-            {option.swatch ? (
-              <span className="chip__swatch" style={{ background: option.swatch }} aria-hidden="true" />
-            ) : null}
-            {option.label}
-          </button>
+          <label key={option.value}>
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={option.value === value}
+              onChange={() => onChange(option.value)}
+            />
+            <span>{option.label}</span>
+          </label>
         ))}
       </div>
     </fieldset>
   );
+}
+
+function share(value: number, min: number, max: number) {
+  return `${((value - min) / (max - min)) * 100}%`;
 }
 
 export function Slider({
@@ -108,7 +58,6 @@ export function Slider({
   max,
   step,
   onChange,
-  helper,
 }: {
   label: string;
   unit: string;
@@ -117,36 +66,68 @@ export function Slider({
   max: number;
   step: number;
   onChange: (value: number) => void;
-  helper?: string;
 }) {
   const id = useId();
-  const helperId = `${id}-helper`;
+  const shown = `${value.toFixed(step < 1 ? 1 : 0)}${unit === "%" ? "" : " "}${unit}`;
   return (
     <div className="slider">
-      <div className="slider__row">
-        <label htmlFor={id}>{label}</label>
-        <output htmlFor={id} className="slider__value">
-          {value.toFixed(step < 1 ? 1 : 0)}
-          <span className="reading__unit">{unit}</span>
-        </output>
-      </div>
+      <label htmlFor={id}>{label}</label>
+      <output htmlFor={id}>{shown}</output>
       <input
         id={id}
+        className="range"
         type="range"
         value={value}
         min={min}
         max={max}
         step={step}
-        aria-describedby={helperId}
+        aria-valuetext={shown}
+        style={{ "--fill": share(value, min, max) } as CSSProperties}
         onChange={(event) => onChange(Number(event.target.value))}
       />
-      <div className="slider__scale" aria-hidden="true">
-        <span>{min}</span>
-        <span>{max}</span>
-      </div>
-      <span className="field__helper" id={helperId}>
-        {helper ?? ""}
-      </span>
+      <span className="slider__end">{min}</span>
+      <span className="slider__end">{max}</span>
     </div>
+  );
+}
+
+/** Two thumbs on one track: the first and last week to show. */
+export function WeekRange({
+  from,
+  to,
+  min,
+  max,
+  onChange,
+}: {
+  from: number;
+  to: number;
+  min: number;
+  max: number;
+  onChange: (from: number, to: number) => void;
+}) {
+  return (
+    <fieldset className="field field--range">
+      <legend className="field__label">
+        Weeks {from} to {to}
+      </legend>
+      <div className="pair" style={{ "--from": share(from, min, max), "--to": share(to, min, max) } as CSSProperties}>
+        <input
+          type="range"
+          aria-label="First week"
+          value={from}
+          min={min}
+          max={max}
+          onChange={(event) => onChange(Math.min(Number(event.target.value), to), to)}
+        />
+        <input
+          type="range"
+          aria-label="Last week"
+          value={to}
+          min={min}
+          max={max}
+          onChange={(event) => onChange(from, Math.max(Number(event.target.value), from))}
+        />
+      </div>
+    </fieldset>
   );
 }

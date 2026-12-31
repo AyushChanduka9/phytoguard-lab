@@ -1,0 +1,194 @@
+.gates {
+  border-block-end: 1px solid var(--color-rule-2);
+}
+
+.gates li {
+  display: grid;
+  gap: var(--space-2xs) var(--gap-columns);
+  padding-block: var(--space-lg);
+  border-block-start: 1px solid var(--color-rule-2);
+}
+
+.gates__call {
+  color: var(--color-leaf);
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.gates [data-call="NO-GO"] .gates__call {
+  color: var(--color-disease-ink);
+}
+
+.gates__why {
+  color: var(--color-ink-2);
+}
+
+.gates__why span {
+  color: var(--color-ink);
+  font-weight: var(--weight-strong);
+}
+
+.turn {
+  display: grid;
+  gap: var(--space-md) var(--gap-columns);
+  margin-block: var(--space-2xl) var(--space-lg);
+}
+
+.turn ol {
+  counter-reset: turn;
+}
+
+.turn li {
+  display: grid;
+  grid-template-columns: 1.8em minmax(0, 62ch);
+  padding-block: var(--space-xs);
+  counter-increment: turn;
+}
+
+.turn li::before {
+  color: var(--color-leaf);
+  content: counter(turn);
+  font-weight: var(--weight-strong);
+}
+
+@media (min-width: 900px) {
+  .gates li {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 6fr);
+    align-items: baseline;
+  }
+
+  .turn {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 11fr);
+  }
+}
+
+/* --- maps ------------------------------------------------------------------------ */
+
+.sites {
+  align-content: start;
+}
+
+.sites__water {
+  fill: var(--color-ink-3);
+  font-size: 58px;
+  text-anchor: middle;
+}
+
+.sites__dot {
+  fill: var(--color-ink-3);
+  fill-opacity: 0.75;
+  stroke: var(--color-paper);
+  stroke-width: 2px;
+  transition: fill-opacity var(--dur-micro) var(--ease-out);
+  vector-effect: non-scaling-stroke;
+}
+
+.sites[data-kind="study"] .sites__dot {
+  fill: var(--color-disease);
+  fill-opacity: 1;
+}
+
+.sites__dot[data-active="true"] {
+  fill-opacity: 1;
+  stroke: var(--color-ink);
+  stroke-width: 3px;
+}
+
+.sites__name {
+  fill: var(--color-ink);
+  font-size: 58px;
+  paint-order: stroke;
+  pointer-events: none;
+  stroke: var(--color-land);
+  stroke-linejoin: round;
+  stroke-width: 16px;
+}
+
+.sites__name[data-active="true"] {
+  font-weight: var(--weight-strong);
+}
+
+.sites__scale path {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.sites__scale text {
+  fill: var(--color-ink-2);
+  font-size: 58px;
+  text-anchor: middle;
+}
+
+.section .columns + .tablewrap {
+  max-width: 860px;
+  margin-block-start: var(--space-2xl);
+}
+
+.section .tablewrap + .source {
+  margin-block-start: var(--space-md);
+}
+
+tr[data-active="true"] {
+  background: var(--color-leaf-soft);
+}
+
+@media (max-width: 899px) {
+  .sites__name,
+  .sites__water,
+  .sites__scale text {
+    font-size: 100px;
+  }
+
+  .sites__name[data-minor="true"]:not([data-active="true"]) {
+    display: none;
+  }
+}
+
+/* --- how close ----------------------------------------------------------------------- */
+
+.progress {
+  display: grid;
+  gap: var(--space-xl);
+  margin-block-end: var(--space-lg);
+}
+
+.progress li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs) var(--space-lg);
+  align-items: end;
+}
+
+.progress__value {
+  font-size: var(--text-figure);
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.progress__bar {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--color-paper-3);
+}
+
+.progress__bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-leaf);
+  transform-origin: left;
+}
+
+.progress__why {
+  grid-column: 1 / -1;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}

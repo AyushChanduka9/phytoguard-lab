@@ -1,0 +1,247 @@
+.try {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: linear-gradient(var(--color-sky), var(--color-sky-low));
+}
+
+.try__grid {
+  display: grid;
+  gap: var(--space-lg) var(--gap-columns);
+  padding-block: clamp(28px, 3vw, 48px) clamp(40px, 4vw, 64px);
+}
+
+.try__scene {
+  --ground: var(--color-sky);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity var(--dur-long) var(--ease-out);
+}
+
+.try__scene.is-ready {
+  opacity: 1;
+}
+
+.try__scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.try__intro,
+.try__panel,
+.try__reading {
+  position: relative;
+  z-index: 1;
+}
+
+.try__intro {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.try__intro h1 {
+  font-size: clamp(2.375rem, 1rem + 3.3vw, 4rem);
+}
+
+.try__intro > p:not(.try__warning) {
+  max-width: 40ch;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+
+.try__warning {
+  max-width: 48ch;
+}
+
+.try__warning .tag {
+  margin-inline-end: var(--space-2xs);
+}
+
+.try__value {
+  font-size: clamp(3rem, 1.6rem + 5vw, 6.5rem);
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.try__value span {
+  margin-inline-start: 0.06em;
+  font-size: 0.5em;
+}
+
+.try__meaning {
+  max-width: 44ch;
+}
+
+.try__check {
+  color: var(--color-disease-ink);
+  font-weight: var(--weight-strong);
+}
+
+.try__table {
+  height: 200px;
+}
+
+.try__panel {
+  display: grid;
+  gap: var(--space-md);
+  padding: clamp(var(--space-md), 2.2vw, 32px);
+  border-radius: var(--radius);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+}
+
+.try__panel h2 {
+  font-size: var(--text-h3);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.try__panel .range {
+  --tint: var(--color-weather);
+}
+
+/* On a phone the leaves stay in view while the sliders scroll under them. */
+@media (max-width: 999px) {
+  .try {
+    background: var(--color-sky);
+  }
+
+  .try__result {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--space-md) var(--gutter) var(--space-sm);
+    background: var(--color-sky);
+  }
+
+  .try__reading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2xs) var(--space-md);
+    align-items: center;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+  }
+
+  .try__check {
+    grid-column: 1 / -1;
+  }
+
+  .try__table {
+    margin-block-start: var(--space-sm);
+  }
+}
+
+@media (min-width: 700px) and (max-width: 999px) {
+  .try__table {
+    height: 280px;
+  }
+}
+
+/* On a laptop each slider sits between its own limits, so all five fit beside the leaves. */
+@media (min-width: 1000px) {
+  .try__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .try__panel .slider {
+    grid-template-columns: 2.6rem minmax(0, 1fr) 2.8rem;
+    gap: 0 var(--space-xs);
+    align-items: center;
+  }
+
+  .try__panel .slider label {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+
+  .try__panel .slider output {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    text-align: end;
+  }
+
+  .try__panel .slider label {
+    z-index: 1;
+    justify-self: start;
+  }
+
+  .try__panel .slider .range {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .try__panel .slider__end {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .try__panel .slider__end:last-child {
+    grid-column: 3;
+  }
+
+  .try__panel {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .try__result {
+    display: grid;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+
+  .try__reading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-xs) var(--space-xl);
+    align-items: end;
+    min-height: 136px;
+    align-content: start;
+  }
+
+  .try__check {
+    grid-column: 1 / -1;
+  }
+
+  .try__table {
+    height: auto;
+    min-height: 420px;
+  }
+}
+
+.total th,
+.total td {
+  border-block-end: 0;
+  border-block-start: 2px solid var(--color-ink);
+  font-weight: var(--weight-strong);
+}
+
+.puzzle {
+  display: grid;
+  gap: var(--space-xl) var(--gap-columns);
+}
+
+.puzzle > * {
+  min-width: 0;
+}
+
+.puzzle .stack > p {
+  font-size: var(--text-lg);
+}
+
+@media (min-width: 900px) {
+  .puzzle {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  }
+}

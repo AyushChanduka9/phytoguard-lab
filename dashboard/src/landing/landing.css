@@ -1,0 +1,692 @@
+/* Hallmark · v2.0.0 · theme: custom · stamp, critique and tokens are in src/tokens.css */
+/* --- the pinned opening ------------------------------------------------------- */
+
+.story {
+  position: relative;
+  height: 400svh;
+}
+
+.story__stage {
+  position: sticky;
+  inset-block-start: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+  background: linear-gradient(var(--color-sky-high), var(--color-sky) 45%, var(--color-sky-low));
+}
+
+.story__scene {
+  --ground: var(--color-sky);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--dur-long) var(--ease-out);
+}
+
+.story__scene.is-ready {
+  opacity: 1;
+}
+
+.story__scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.story__copy {
+  position: relative;
+  z-index: var(--z-raised);
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  pointer-events: none;
+}
+
+.story__copy > * {
+  grid-column: 1;
+}
+
+.story__hero,
+.story__step {
+  transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-long) var(--ease-out), visibility 0s;
+}
+
+.story__hero.is-away,
+.story__step.is-away {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-24px);
+  transition: opacity var(--dur-micro) var(--ease-in-out), transform var(--dur-short) var(--ease-in-out), visibility 0s var(--dur-short);
+}
+
+.story__step[data-at="1"].is-away {
+  transform: translateY(24px);
+}
+
+.story__hero {
+  display: grid;
+  grid-row: 1 / -1;
+  gap: var(--space-lg);
+  align-self: end;
+  justify-items: start;
+  padding-block-end: clamp(28px, 5svh, 64px);
+}
+
+.story__hero > * {
+  pointer-events: auto;
+}
+
+.story__hero h1 {
+  max-width: 10.2ch;
+  font-size: min(var(--text-hero), 14.5svh);
+  line-height: 0.95;
+  letter-spacing: -0.034em;
+}
+
+.story__hero p {
+  max-width: 33ch;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+}
+
+.story__step {
+  display: grid;
+  grid-row: 1;
+  gap: var(--space-xs) var(--gap-columns);
+  align-items: end;
+  padding-block-start: clamp(24px, 6svh, 60px);
+}
+
+.story__step p {
+  max-width: 50ch;
+}
+
+.story__table {
+  position: relative;
+  grid-row: 2;
+  margin-block: clamp(44px, 7svh, 72px) clamp(36px, 5.5svh, 56px);
+}
+
+/* Without WebGL the flat leaves are already laid out, so they stay clear of the opening text. */
+.story__stage[data-step="0"] .flatleaves {
+  visibility: hidden;
+}
+
+@media (min-width: 900px) {
+  .story__stage[data-step="0"] .flatleaves {
+    width: 50%;
+    margin-inline-start: auto;
+    visibility: visible;
+  }
+}
+
+.story__marks {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+
+.story__marks[data-shown="true"] {
+  opacity: 1;
+}
+
+.story__marks svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.story__marks path {
+  fill: none;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+
+.story__marks .is-call {
+  stroke: var(--color-ink);
+}
+
+.story__marks .is-count {
+  stroke: var(--color-disease-ink);
+}
+
+.mark {
+  position: absolute;
+  padding: 2px var(--space-xs);
+  border-radius: var(--radius-inner);
+  color: var(--color-paper);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.mark--call {
+  inset-block-end: 100%;
+  background: var(--color-ink);
+  transform: translateX(-50%);
+}
+
+.mark--count {
+  inset-block-start: 100%;
+  background: var(--color-disease-ink);
+  transform: translateX(-50%);
+}
+
+@media (min-width: 900px) {
+  .story__step {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  }
+}
+
+/* --- the season strip: a chart that is also the control ------------------------ */
+
+.season {
+  position: relative;
+  z-index: var(--z-raised);
+  background: var(--color-paper);
+}
+
+.season__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-md);
+  align-items: center;
+}
+
+.season__reading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-md);
+  padding-block: var(--space-sm);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.season__week {
+  flex-basis: 100%;
+  color: var(--color-ink-2);
+}
+
+.season__figure b {
+  font-size: 1.2em;
+}
+
+.season__figure[data-tone="disease"] {
+  color: var(--color-disease-ink);
+}
+
+.season__figure[data-tone="weather"] {
+  color: var(--color-weather-ink);
+}
+
+.season__chart {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.season__plot {
+  position: relative;
+  height: 84px;
+  container-type: inline-size;
+}
+
+.season__plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.season__rain {
+  fill: var(--color-weather);
+}
+
+.season__spots {
+  fill: var(--color-disease);
+}
+
+.season__call {
+  fill: var(--color-ink);
+}
+
+.season__plot g {
+  opacity: 0.62;
+}
+
+.season__plot g[data-quiet="true"] {
+  opacity: 0.2;
+}
+
+.season__plot g.is-now {
+  opacity: 1;
+}
+
+.season__marker {
+  position: absolute;
+  inset-block: -4px;
+  inset-inline-start: 0;
+  width: calc(100cqw / var(--weeks));
+  border-inline: 2px solid var(--color-ink);
+  pointer-events: none;
+  transform: translateX(calc(100cqw / var(--weeks) * var(--at)));
+}
+
+.season__marker svg {
+  position: absolute;
+  inset-block-end: -24px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+}
+
+.season__marker circle {
+  fill: var(--color-ink);
+}
+
+.season__marker path {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4px;
+}
+
+.season__plot:focus-within .season__marker svg {
+  border-radius: 50%;
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The native slider lies over the chart; its thumb is one column wide, so it lines up. */
+.season__plot input {
+  position: absolute;
+  inset-block: -4px -26px;
+  inset-inline: 0;
+  width: 100%;
+  height: calc(100% + 30px);
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.season__plot input::-webkit-slider-thumb {
+  width: calc(100cqw / var(--weeks));
+  height: 100px;
+}
+
+.season__plot input::-moz-range-thumb {
+  width: calc(100cqw / var(--weeks));
+  height: 100px;
+  border: 0;
+}
+
+.season__years {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: none;
+  padding-block: var(--space-2xs) var(--space-xs);
+  color: var(--color-ink-3);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 899px) {
+  .season .play {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .season .play span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (min-width: 900px) {
+  .season__grid {
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: var(--space-2xl);
+    padding-block-end: var(--space-md);
+  }
+
+  .season__reading {
+    display: block;
+    padding-block: var(--space-sm) var(--space-xs);
+  }
+
+  .season__figure b {
+    font-size: 1.5em;
+    line-height: 1.15;
+  }
+
+  .season .play {
+    justify-self: start;
+  }
+
+  .season__chart {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: start;
+  }
+
+  .season__plot {
+    height: 124px;
+  }
+
+  .season__years {
+    padding-block-end: 0;
+  }
+}
+
+/* --- why weather looked promising ---------------------------------------------- */
+
+.promise {
+  padding-block: var(--space-section);
+}
+
+.promise__grid {
+  display: grid;
+  gap: var(--space-2xl) var(--gap-columns);
+}
+
+.promise__text {
+  display: grid;
+  gap: var(--space-lg);
+  align-content: center;
+}
+
+.promise__text > p:not(.aside) {
+  font-size: var(--text-lg);
+}
+
+@media (min-width: 900px) {
+  .promise__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+/* --- what the models did --------------------------------------------------------- */
+
+.miss {
+  padding-block: var(--space-section);
+  background: var(--color-deep);
+  color: var(--color-on-deep);
+}
+
+.miss .wrap {
+  display: grid;
+  gap: var(--space-xl);
+  justify-items: start;
+}
+
+.miss__head {
+  display: grid;
+  gap: var(--space-md) var(--gap-columns);
+  width: 100%;
+}
+
+.miss__head p {
+  color: var(--color-on-deep-2);
+  font-size: var(--text-lg);
+}
+
+.versus {
+  display: grid;
+  gap: var(--space-lg) var(--gap-columns);
+}
+
+.versus > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 24ch);
+  gap: var(--space-md);
+  align-items: center;
+}
+
+.versus dd {
+  color: var(--color-flush);
+  font-size: var(--text-figure);
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.versus dt {
+  color: var(--color-on-deep-2);
+}
+
+@media (min-width: 900px) {
+  .miss__head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+  }
+
+  .versus {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
+/* --- the wind half ---------------------------------------------------------------- */
+
+.wind {
+  padding-block: var(--space-section);
+}
+
+.wind__grid {
+  display: grid;
+  gap: var(--space-xl) var(--gap-columns);
+}
+
+.wind__text {
+  display: grid;
+  gap: var(--space-lg);
+  align-content: center;
+  justify-items: start;
+}
+
+.wind__text > p:not(.aside) {
+  font-size: var(--text-lg);
+}
+
+@media (min-width: 1000px) {
+  .wind__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  }
+}
+
+/* --- the answer --------------------------------------------------------------------- */
+
+.verdict-section {
+  display: grid;
+  align-content: center;
+  padding-block: var(--space-section-s);
+  background: var(--color-disease-soft);
+}
+
+.verdict-section__grid {
+  display: grid;
+  gap: var(--space-xs) var(--gap-columns);
+}
+
+.verdict-section__word {
+  max-width: none;
+  color: var(--color-disease-ink);
+  font-size: clamp(5.5rem, 14.6vw, 13.5rem);
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  white-space: nowrap; /* "GO" must never sit on a line of its own */
+  margin-inline-start: -0.06em; /* the N's own side space, so its stem lines up with the heading */
+}
+
+.verdict-section__text {
+  display: grid;
+  gap: var(--space-lg);
+  align-content: end;
+}
+
+.changes {
+  counter-reset: change;
+}
+
+.changes li {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  padding-block: var(--space-sm);
+  border-block-start: 1px solid var(--color-disease);
+  counter-increment: change;
+}
+
+.changes li::before {
+  color: var(--color-disease-ink);
+  content: counter(change);
+  font-weight: var(--weight-strong);
+}
+
+@media (min-width: 900px) {
+  /* The answer gets a screen to itself. */
+  .verdict-section {
+    min-height: min(100svh, 900px);
+  }
+
+  .verdict-section__grid {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .verdict-section__grid h2 {
+    grid-column: 1;
+  }
+
+  .verdict-section__text {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+
+/* --- the six pages ---------------------------------------------------------------------- */
+
+.index {
+  padding-block: var(--space-section);
+}
+
+.index ul {
+  margin-block-start: var(--space-xl);
+}
+
+.index__row {
+  display: grid;
+  gap: var(--space-2xs) var(--gap-columns);
+  align-items: center;
+  padding-block: var(--space-lg);
+  border-block-start: 1px solid var(--color-rule-2);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.index li:last-child .index__row {
+  border-block-end: 1px solid var(--color-rule-2);
+}
+
+.index__name {
+  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.index__text {
+  color: var(--color-ink-2);
+}
+
+.index__row:hover {
+  background: var(--color-leaf-soft);
+  color: var(--color-deep);
+}
+
+.index__row:hover .index__name {
+  text-decoration: underline;
+  text-decoration-color: var(--color-leaf);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.16em;
+}
+
+.preview {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  margin-block-start: var(--space-sm);
+}
+
+@media (min-width: 900px) {
+  .index__row {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) 260px;
+  }
+
+  .preview {
+    margin-block-start: 0;
+  }
+}
+
+.p-track {
+  fill: var(--color-paper-3);
+}
+
+.p-leaf {
+  fill: var(--color-leaf);
+}
+
+.p-weather {
+  fill: var(--color-weather);
+}
+
+.p-disease {
+  fill: var(--color-disease);
+}
+
+.p-ink {
+  fill: var(--color-ink);
+}
+
+.p-ring {
+  fill: none;
+  stroke: var(--color-rule-2);
+  stroke-width: 2px;
+}
+
+.p-line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3px;
+}
+
+.p-line--disease {
+  stroke: var(--color-disease);
+}
+
+.p-line--tracer {
+  stroke: var(--color-tracer);
+}
+
+.p-line--dash {
+  stroke-dasharray: 1 7;
+}
+
+.p-figure {
+  fill: var(--color-disease-ink);
+  font-size: 34px;
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.03em;
+}

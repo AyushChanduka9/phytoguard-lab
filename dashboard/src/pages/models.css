@@ -1,0 +1,84 @@
+/* The scores sit at the far end of the row, or start their own when there isn't room. */
+.filters:has(.score) {
+  justify-content: space-between;
+}
+
+.score {
+  display: flex;
+  gap: var(--space-xl);
+}
+
+.score dt {
+  color: var(--color-on-deep-2);
+  font-size: var(--text-sm);
+}
+
+.score dd,
+.paper dd {
+  font-size: var(--text-xl);
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+}
+
+.scores__bar {
+  width: 34%;
+  padding-inline-start: var(--space-lg);
+}
+
+@media (max-width: 699px) {
+  .scores__bar {
+    display: none;
+  }
+
+  .scores th,
+  .scores td {
+    padding-inline-end: var(--space-sm);
+  }
+
+  .scores tr > :nth-child(4) {
+    padding-inline-end: 0;
+  }
+}
+
+.outbreak {
+  display: grid;
+  gap: var(--space-xl) var(--gap-columns);
+}
+
+.outbreak > * {
+  min-width: 0;
+}
+
+.outbreak__score {
+  color: var(--color-ink);
+  font-size: var(--text-verdict);
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+
+.paper {
+  display: flex;
+  gap: var(--space-xl);
+}
+
+.paper dt {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.limits {
+  max-width: 44ch;
+  margin-block-start: var(--space-2xl);
+  font-size: var(--text-h3);
+  line-height: 1.35;
+}
+
+@media (min-width: 900px) {
+  .outbreak {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: end;
+  }
+}

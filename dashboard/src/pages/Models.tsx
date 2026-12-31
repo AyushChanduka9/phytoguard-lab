@@ -1,103 +1,88 @@
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { ChartFrame, ChartTooltip, Legend } from "../components/Charts";
-import { ChipGroup } from "../components/Controls";
-import { Notice, Panel, Stat } from "../components/Panel";
-import type { Payload } from "../data/types";
-import { AXIS, LINE_WIDTH, useChartColors } from "../lib/chart";
-import { fixed } from "../lib/format";
+import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Choice } from "../components/Controls";
+import { PageHead, Section, Source, Table, Tip } from "../components/Page";
+import { SeasonMiss } from "../components/SeasonMiss";
+import { BarScale, SignedBar } from "../components/SignedBars";
+import type { ModelResult, Payload } from "../data/types";
+import { AXIS, COLOR, monthOf, monthTicks } from "../lib/chart";
+import { day, fixed } from "../lib/format";
+import type { PageProps } from "../lib/router";
+import "./models.css";
 
-export function Models({
-  data,
-  params,
-  setParams,
-}: {
-  data: Payload;
-  params: URLSearchParams;
-  setParams: (next: Record<string, string | null>) => void;
-}) {
-  const colors = useChartColors();
+export default function Models({ data, params, setParams }: { data: Payload } & PageProps) {
   const { models } = data;
-  const { split, points, logistic_outbreak: logistic, recorded_artefact: artefact } = models;
-
+  const { split, points } = models;
   const scored = models.models.filter((m) => !m.baseline);
-  const chosenKey = params.get("model") ?? bestBy(scored, "rmse").key;
-  const chosen = models.models.find((m) => m.key === chosenKey) ?? scored[0];
-
-  const bestRmse = bestBy(scored, "rmse");
-  const bestMae = bestBy(scored, "mae");
-  const everyR2Negative = scored.every((m) => m.r2 < 0);
-
-  const series = points.map((point, i) => ({
-    week: point.target_week,
-    actual: point.actual,
-    predicted: chosen.predictions[i],
-  }));
-
-  const xgboostDiff = artefact.differs.xgboost;
+  const best = lowest(scored, "rmse");
+  const chosen = models.models.find((m) => m.key === params.get("model")) ?? best;
+  const under = points.filter((point, i) => chosen.predictions[i] < point.actual).length;
 
   return (
     <>
-      <div className="pagehead">
-        <h1>What the models score on the held-out season</h1>
-        <p className="lead">
-          {split.protocol}: trained on {split.train_season.join(" and ")} (n ={" "}
-          {split.n_train}), scored on {split.test_season} (n = {split.n_test}). The target is{" "}
-          {split.target}, from five weather features.
+      <PageHead title="Four models, one season they never saw">
+        <p>
+          Each learned from {split.n_train} weeks of {split.train_season[0]}, then predicted {split.n_test} weeks of{" "}
+          {split.test_season}, one week ahead.
         </p>
-      </div>
+        <p className="aside">
+          Inputs: rain, lowest and highest temperature, evening and morning humidity. Target: the share of leaves with spots
+          the next week.
+        </p>
+      </PageHead>
 
-      <div className="stats">
-        <Stat
-          label="Lowest RMSE"
-          value={fixed(bestRmse.rmse, 2)}
-          unit="pts"
-          tone="instrument"
-          note={`${bestRmse.label}. Incidence itself spans about 4 to 35 percent.`}
-        />
-        <Stat
-          label="Lowest MAE"
-          value={fixed(bestMae.mae, 2)}
-          unit="pts"
-          note={`${bestMae.label}.`}
-        />
-        <Stat
-          label="Best R&sup2;"
-          value={fixed(Math.max(...scored.map((m) => m.r2)), 2)}
-          tone="bad"
-          note="Below zero: no model beats the mean of the season it is scored on."
-        />
-        <Stat
-          label="Training rows"
-          value={String(split.n_train)}
-          note="One nursery, one season. The 2019 rows are never seen during fitting."
-        />
-      </div>
-
-      {everyR2Negative ? (
-        <Notice tone="warn" title="Every R&sup2; here is negative">
+      <Section
+        tone="deep"
+        title="Predicted against counted"
+        intro={
           <p>
-            A negative R&sup2; means the model does worse than a flat line at the 2019 mean. 2019 was
-            wetter and sicker than 2018, so a model fitted on 2018 does not transfer. This is the
-            evidence the lab uses to keep the Q1 claim at NO-GO, not a result to improve on.
+            {chosen.label} came in under the count in {under} of {points.length} weeks. The shading is how far off it was.
           </p>
-        </Notice>
-      ) : null}
+        }
+      >
+        <div className="filters">
+          <Choice
+            legend="Model"
+            value={chosen.key}
+            options={models.models.map((m) => ({ value: m.key, label: short(m) }))}
+            onChange={(value) => setParams({ model: value })}
+          />
+          <dl className="score" aria-live="polite">
+            <div>
+              <dt>MAE</dt>
+              <dd>{fixed(chosen.mae, 2)}</dd>
+            </div>
+            <div>
+              <dt>RMSE</dt>
+              <dd>{fixed(chosen.rmse, 2)}</dd>
+            </div>
+            <div>
+              <dt>R&sup2;</dt>
+              <dd>{fixed(chosen.r2, 2)}</dd>
+            </div>
+          </dl>
+        </div>
+        <figure className="figure">
+          <ul className="keys">
+            <Key kind="line" color={COLOR.disease} label="Counted in 2019" />
+            <Key kind="line" color={COLOR.model} label={short(chosen)} />
+            <Key kind="line" color={COLOR.context} label="The other models" />
+            <Key kind="dash" color={COLOR.axis} label="2018 average, and gradient boosting" />
+          </ul>
+          <SeasonMiss data={data} chosen={chosen} others={scored.filter((m) => m.key !== chosen.key && m.key !== "hgb_standin")} />
+        </figure>
+      </Section>
 
-      <Panel title="Metrics on the 2019 holdout" source="src/disease/train_baselines.py">
-        <div className="tablewrap">
-          <table>
-            <caption>
-              Lower MAE and RMSE are better; R&sup2; above zero would beat the holdout mean. Figures
-              in percentage points of incidence.
-            </caption>
+      <Section
+        title="The scores are close, and all poor"
+        intro={
+          <p>
+            Errors are in percentage points, so lower is better. R&sup2; needs to be above zero to be of any use, and none of
+            these is.
+          </p>
+        }
+      >
+        <div className="columns columns--wide scores">
+          <Table caption={`Scored on ${split.test_season}, ${split.n_test} weeks`} narrow>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -110,204 +95,210 @@ export function Models({
                 <th scope="col" className="num">
                   R&sup2;
                 </th>
+                <th scope="col" className="scores__bar" aria-hidden="true">
+                  <BarScale low={2} max={1} />
+                </th>
               </tr>
             </thead>
             <tbody>
               {models.models.map((model) => (
-                <tr
-                  key={model.key}
-                  data-current={model.key === chosen.key}
-                  data-baseline={model.baseline}
-                >
-                  <th scope="row" className={model.baseline ? undefined : "cell-strong"}>
-                    {model.label}
-                    {model.baseline ? " (baseline)" : ""}
-                  </th>
-                  <td className="num">{fixed(model.mae, 3)}</td>
-                  <td className="num">{fixed(model.rmse, 3)}</td>
-                  <td className="num">{fixed(model.r2, 3)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p>
-          The baseline predicts the 2018 training mean for every week. A model that cannot beat it
-          has learned nothing usable from the weather features.
-        </p>
-      </Panel>
-
-      <section className="panel" aria-labelledby="pva-head">
-        <div className="controls">
-          <ChipGroup
-            legend="Model to draw against the observed series"
-            value={chosen.key}
-            onChange={(value) => setParams({ model: value })}
-            options={models.models.map((m) => ({
-              value: m.key,
-              label: m.label,
-              swatch: m.key === chosen.key ? colors.instrument : undefined,
-            }))}
-          />
-        </div>
-        <div className="panel__head">
-          <h2 id="pva-head">Predicted against actual, {split.test_season}</h2>
-          <span className="panel__source">{artefact.file}</span>
-        </div>
-        <div className="panel__body">
-          <Legend
-            items={[
-              { label: `Observed ${split.test_season} incidence`, color: colors.field, shape: "line" },
-              { label: `${chosen.label} prediction`, color: colors.instrument, shape: "line" },
-            ]}
-          />
-          <ChartFrame
-            height={300}
-            caption={`Each point is one week's incidence predicted from the week before it. ${chosen.label}: MAE ${fixed(chosen.mae, 2)}, RMSE ${fixed(chosen.rmse, 2)}, R\u00b2 ${fixed(chosen.r2, 2)}.`}
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={series} margin={{ top: 4, right: 12, bottom: 4, left: 4 }}>
-                <CartesianGrid stroke={colors.grid} vertical={false} />
-                <XAxis
-                  {...AXIS}
-                  dataKey="week"
-                  stroke={colors.axis}
-                  label={{
-                    value: "standard week predicted",
-                    position: "insideBottomRight",
-                    offset: -2,
-                    fill: colors.axis,
-                    fontSize: 12,
-                  }}
-                />
-                <YAxis {...AXIS} stroke={colors.axis} width={56} unit="%" />
-                <Tooltip
-                  cursor={{ stroke: colors.grid }}
-                  content={<ChartTooltip titlePrefix="Week " unit="%" places={2} />}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="actual"
-                  name="Observed"
-                  stroke={colors.field}
-                  strokeWidth={LINE_WIDTH}
-                  dot={false}
-                  isAnimationActive={false}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="predicted"
-                  name={chosen.label}
-                  stroke={colors.instrument}
-                  strokeWidth={LINE_WIDTH}
-                  dot={false}
-                  isAnimationActive={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </ChartFrame>
-          <p>
-            The predictions sit in a narrow band while the observed series climbs past 30 percent.
-            That flatness is the negative R&sup2;, drawn.
-          </p>
-        </div>
-      </section>
-
-      <div className="split">
-        {logistic ? (
-          <Panel title="The outbreak classifier, and why its score is empty">
-            <p>
-              A logistic model on the same features, predicting whether a week lands at or above the
-              2018 median of {fixed(logistic.threshold, 1)} percent.
-            </p>
-            <div className="grid">
-              <Stat label="PR-AUC" value={fixed(logistic.pr_auc, 3)} tone="instrument" />
-              <Stat label="Brier score" value={fixed(logistic.brier, 3)} />
-              <Stat
-                label="Prevalence in 2019"
-                value={fixed(logistic.prevalence_test, 3)}
-                tone="bad"
-                note="A no-skill classifier already scores about this."
-              />
-            </div>
-            <Notice tone="warn">
-              <p>
-                {Math.round(logistic.prevalence_test * 100)} percent of 2019 weeks are above the 2018
-                median, so almost every week is &ldquo;high&rdquo;. A PR-AUC of{" "}
-                {fixed(logistic.pr_auc, 2)} on that split is arithmetic, not skill.
-              </p>
-            </Notice>
-          </Panel>
-        ) : null}
-
-        <Panel title="Against the published paper" source={models.published_paper.source}>
-          <p>{models.published_paper.label}.</p>
-          <dl className="dl">
-            <dt>Model</dt>
-            <dd>{models.published_paper.model}</dd>
-            <dt>RMSE</dt>
-            <dd className="measured">{fixed(models.published_paper.rmse, 2)}</dd>
-            <dt>MAE</dt>
-            <dd className="measured">{fixed(models.published_paper.mae, 2)}</dd>
-            <dt>R&sup2;</dt>
-            <dd className="measured">{fixed(models.published_paper.r2, 2)}</dd>
-          </dl>
-          <Notice tone="warn" title="Not the same test">
-            <p>{models.published_paper.caveat}</p>
-          </Notice>
-        </Panel>
-      </div>
-
-      <Panel title="Does this run match the stored result?" source={artefact.file}>
-        <p>
-          The lab stored its own run of these baselines. This dashboard refits them and compares,
-          so a drift in the environment shows rather than hides.
-        </p>
-        <div className="tablewrap">
-          <table>
-            <caption>Live refit against the artefact committed in the repository.</caption>
-            <thead>
-              <tr>
-                <th scope="col">Model</th>
-                <th scope="col">Matches the stored run</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(artefact.matches_live_run).map(([key, same]) => (
-                <tr key={key}>
-                  <th scope="row" className="cell-strong">
-                    {models.models.find((m) => m.key === key)?.label ?? key}
-                  </th>
-                  <td>
-                    <span className={same ? "verdict verdict--go" : "verdict verdict--no"}>
-                      {same ? "identical" : "differs"}
-                    </span>
+                <tr key={model.key}>
+                  <th scope="row">{model.label}</th>
+                  <Score value={model.mae} best={lowest(models.models, "mae").mae} />
+                  <Score value={model.rmse} best={lowest(models.models, "rmse").rmse} />
+                  <Score value={model.r2} best={Math.max(...models.models.map((m) => m.r2))} />
+                  <td className="scores__bar" aria-hidden="true">
+                    <SignedBar value={model.r2} low={2} max={1} />
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
-        {xgboostDiff ? (
-          <Notice title="XGBoost differs, and the reason is the library">
+          </Table>
+          <div className="stack">
+            <h3>How to read R&sup2;</h3>
             <p>
-              Stored: MAE {fixed(xgboostDiff.recorded.mae, 3)}, RMSE{" "}
-              {fixed(xgboostDiff.recorded.rmse, 3)}, R&sup2; {fixed(xgboostDiff.recorded.r2, 3)}. This
-              machine, running XGBoost {artefact.xgboost_version}: MAE {fixed(xgboostDiff.live.mae, 3)},
-              RMSE {fixed(xgboostDiff.live.rmse, 3)}, R&sup2; {fixed(xgboostDiff.live.r2, 3)}. The
-              repository pins only <span className="measured">xgboost&gt;=2.0</span>, so a newer
-              build changes the fit slightly. The conclusion, a negative R&sup2;, is unchanged.
+              One is perfect. Zero is no better than writing down 2019&rsquo;s own average every week. Below zero is worse than
+              that.
             </p>
-          </Notice>
-        ) : null}
-        <Notice title="What this split can and cannot show">
-          <p>{models.note}</p>
-        </Notice>
-      </Panel>
+            <p>
+              The first row isn&rsquo;t a model at all. It repeats 2018&rsquo;s average, and nothing that learned from the
+              weather clearly beats it.
+            </p>
+            <p className="aside">
+              Gradient boosting scored exactly the same as that average. Its default settings want 20 weeks on each side of a
+              split, and it was given {split.n_train} in all, so it never split once.
+            </p>
+          </div>
+        </div>
+        <Source>
+          <code>src/disease/train_baselines.py</code>, run by the exporter
+        </Source>
+      </Section>
+
+      <Outbreak data={data} />
+      <Trust data={data} />
     </>
   );
 }
 
-function bestBy(models: Payload["models"]["models"], key: "rmse" | "mae") {
-  return models.reduce((best, model) => (model[key] < best[key] ? model : best), models[0]);
+function lowest(models: ModelResult[], key: "mae" | "rmse") {
+  return models.reduce((best, m) => (m[key] < best[key] ? m : best), models[0]);
+}
+
+function short(model: ModelResult) {
+  return model.baseline ? "2018 average" : model.label;
+}
+
+function Key({ kind, color, label }: { kind: "line" | "dash"; color: string; label: string }) {
+  return (
+    <li>
+      <span className={`key key--${kind}`} style={{ color }} aria-hidden="true" />
+      {label}
+    </li>
+  );
+}
+
+function Score({ value, best }: { value: number; best: number }) {
+  return <td className="num">{value === best ? <b>{fixed(value, 3)}</b> : fixed(value, 3)}</td>;
+}
+
+/** The classifier that scores a perfect 1.0 because almost every test week was a yes. */
+function Outbreak({ data }: { data: Payload }) {
+  const { logistic_outbreak: logistic, points, split } = data.models;
+  if (!logistic) return null;
+  const weeks = points.map((point) => ({
+    date: data.weekly.rows.find((r) => r.year === split.test_season && r.week === point.target_week)?.date ?? "",
+    counted: point.actual,
+  }));
+  const over = weeks.filter((week) => week.counted >= logistic.threshold).length;
+
+  return (
+    <Section
+      tone="tint"
+      title="The perfect score is an empty one"
+      intro={
+        <p>
+          A second model only had to say whether a week would reach {fixed(logistic.threshold, 0)}%, the middle of 2018. In
+          2019, {over} of {weeks.length} weeks did.
+        </p>
+      }
+    >
+      <div className="outbreak">
+        <div className="stack">
+          <p className="outbreak__score">{fixed(logistic.pr_auc, 2)}</p>
+          <p>
+            is its PR-AUC, the best score there is. A model that says yes every week, knowing nothing, scores{" "}
+            {fixed(logistic.prevalence_test, 2)}.
+          </p>
+          <p className="aside">Its Brier score, where zero is best, is {fixed(logistic.brier, 3)}.</p>
+        </div>
+        <figure className="figure">
+          <ul className="keys">
+            <li>
+              <span className="key key--bar" style={{ color: COLOR.disease }} aria-hidden="true" />
+              Reached {fixed(logistic.threshold, 0)}%
+            </li>
+            <li>
+              <span className="key key--bar" style={{ color: COLOR.context }} aria-hidden="true" />
+              Stayed under
+            </li>
+          </ul>
+          <div className="chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={weeks} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barCategoryGap="16%">
+                <CartesianGrid stroke={COLOR.grid} vertical={false} />
+                <XAxis {...AXIS} dataKey="date" ticks={monthTicks(weeks.map((w) => w.date))} tickFormatter={monthOf} interval={0} />
+                <YAxis {...AXIS} width={44} domain={[0, 40]} unit="%" />
+                <Tooltip
+                  cursor={{ fill: COLOR.grid, fillOpacity: 0.5 }}
+                  content={<Tip title={(label) => `Week of ${day(String(label))}`} unit="%" />}
+                />
+                <Bar dataKey="counted" name="Leaves with spots" isAnimationActive={false}>
+                  {weeks.map((week) => (
+                    <Cell key={week.date} fill={week.counted >= logistic.threshold ? COLOR.disease : COLOR.context} />
+                  ))}
+                </Bar>
+                <ReferenceLine y={logistic.threshold} stroke="var(--color-ink)" strokeWidth={2} strokeDasharray="6 5" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </figure>
+      </div>
+    </Section>
+  );
+}
+
+function Trust({ data }: { data: Payload }) {
+  const { published_paper: paper, recorded_artefact: stored, models } = data.models;
+  const drift = stored.differs.xgboost;
+  const same = Object.values(stored.matches_live_run).filter(Boolean).length;
+
+  return (
+    <Section title="How far to trust these numbers">
+      <div className="columns">
+        <div className="stack">
+          <h3>The published paper scores better, on a different test</h3>
+          <dl className="paper">
+            <div>
+              <dt>RMSE</dt>
+              <dd>{fixed(paper.rmse, 2)}</dd>
+            </div>
+            <div>
+              <dt>MAE</dt>
+              <dd>{fixed(paper.mae, 2)}</dd>
+            </div>
+            <div>
+              <dt>R&sup2;</dt>
+              <dd>{fixed(paper.r2, 2)}</dd>
+            </div>
+          </dl>
+          <p>
+            Ranjini and others trained {paper.model} on weeks from the same series they tested it on. No year was held back
+            and no second nursery was used, so these scores can&rsquo;t be set beside the ones above.
+          </p>
+          <Source>
+            <code>{paper.source}</code>
+          </Source>
+        </div>
+
+        <div className="stack">
+          <h3>
+            {same} of {Object.keys(stored.matches_live_run).length} models match the lab&rsquo;s stored run exactly
+          </h3>
+          <Table caption="This site refits every model and compares" narrow>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Against the stored run</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(stored.matches_live_run).map(([key, matches]) => (
+                <tr key={key}>
+                  <th scope="row">{models.find((m) => m.key === key)?.label ?? key}</th>
+                  <td>
+                    <span className={matches ? "tag" : "tag tag--no"}>{matches ? "Identical" : "Differs"}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+          {drift ? (
+            <p>
+              XGBoost was stored at RMSE {fixed(drift.recorded.rmse, 3)} and R&sup2; {fixed(drift.recorded.r2, 3)}. Version{" "}
+              {stored.xgboost_version} gives {fixed(drift.live.rmse, 3)} and {fixed(drift.live.r2, 3)}. The repo allows any
+              version from 2.0, and the conclusion is the same.
+            </p>
+          ) : null}
+          <Source>
+            <code>{stored.file}</code>
+          </Source>
+        </div>
+      </div>
+      <p className="limits">
+        One nursery, two seasons, {data.weekly.rows.length} weeks. This isn&rsquo;t independent validation, it isn&rsquo;t ready
+        for a paper, and nothing here should run on a farm.
+      </p>
+    </Section>
+  );
 }

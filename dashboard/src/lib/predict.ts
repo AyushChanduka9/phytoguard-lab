@@ -7,29 +7,20 @@
 
 import type { Models } from "../data/types";
 
-export function predictIncidence(
-  model: Models["linear_model"],
-  values: Record<string, number>,
-): number {
-  let total = model.intercept;
-  model.features.forEach((feature, i) => {
-    const scaled = ((values[feature] ?? model.mean[i]) - model.mean[i]) / model.scale[i];
-    total += scaled * model.coef[i];
-  });
-  return total;
-}
+type LinearModel = Models["linear_model"];
 
-/** Each feature's share of the prediction, so the slider's effect is visible. */
-export function contributions(
-  model: Models["linear_model"],
-  values: Record<string, number>,
-): { feature: string; value: number }[] {
+/** How far each input moves the prediction away from the intercept, in percentage points. */
+export function contributions(model: LinearModel, values: Record<string, number>) {
   return model.features.map((feature, i) => ({
     feature,
     value: (((values[feature] ?? model.mean[i]) - model.mean[i]) / model.scale[i]) * model.coef[i],
   }));
 }
 
-export function defaultValues(model: Models["linear_model"]): Record<string, number> {
+export function predictIncidence(model: LinearModel, values: Record<string, number>): number {
+  return contributions(model, values).reduce((total, part) => total + part.value, model.intercept);
+}
+
+export function defaultValues(model: LinearModel): Record<string, number> {
   return Object.fromEntries(model.inputs.map((input) => [input.key, input.median]));
 }

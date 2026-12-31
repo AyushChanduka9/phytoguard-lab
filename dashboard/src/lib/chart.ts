@@ -1,52 +1,45 @@
-/** Chart colours come from the token block, read once from the document. */
+/** Shared Recharts settings. Colours are CSS custom properties, so a chart on the deep-green
+ * ground picks up the lighter steps without knowing where it is drawn. */
 
+import { useSyncExternalStore } from "react";
 
-export type ChartColors = {
-  field: string;
-  instrument: string;
-  context: string;
-  grid: string;
-  axis: string;
-  ink: string;
-  bad: string;
-};
+export const COLOR = {
+  disease: "var(--chart-disease)",
+  weather: "var(--chart-weather)",
+  model: "var(--chart-model)",
+  context: "var(--chart-context)",
+  grid: "var(--chart-grid)",
+  axis: "var(--chart-axis)",
+} as const;
 
-const TOKENS: Record<keyof ChartColors, string> = {
-  field: "--chart-field",
-  instrument: "--chart-instrument",
-  context: "--chart-context",
-  grid: "--chart-grid",
-  axis: "--chart-axis",
-  ink: "--color-ink-2",
-  bad: "--color-bad",
-};
-
-function read(): ChartColors {
-  const style = getComputedStyle(document.documentElement);
-  const out = {} as ChartColors;
-  for (const [key, token] of Object.entries(TOKENS)) {
-    out[key as keyof ChartColors] = style.getPropertyValue(token).trim();
-  }
-  return out;
-}
-
-/**
- * Read once, on first use. The token block is in the document before React renders, and
- * nothing on these pages changes it afterwards, so there is no state to keep.
- */
-let cached: ChartColors | null = null;
-
-export function useChartColors(): ChartColors {
-  cached ??= read();
-  return cached;
-}
-
-/** Shared Recharts geometry: thin marks, hairline grid, recessive axes. */
 export const AXIS = {
   tickLine: false,
   axisLine: false,
   tickMargin: 8,
-  style: { fontSize: 12 },
+  stroke: COLOR.axis,
+  tick: { fontSize: 13, fill: COLOR.axis },
 } as const;
 
-export const LINE_WIDTH = 2;
+const MONTH = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
+
+export function monthOf(date: string) {
+  return date ? MONTH.format(new Date(date)) : "";
+}
+
+/** The first charted week of each month, so an axis reads in months and not week numbers. */
+export function monthTicks(dates: string[]) {
+  return dates.filter((date, i) => i > 0 && date && dates[i - 1] && monthOf(date) !== monthOf(dates[i - 1]));
+}
+
+const PHONE = "(max-width: 699px)";
+
+function watchPhone(onChange: () => void) {
+  const query = window.matchMedia(PHONE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** True on a phone, where month names have to shrink to their first letter. */
+export function useNarrow() {
+  return useSyncExternalStore(watchPhone, () => window.matchMedia(PHONE).matches, () => false);
+}

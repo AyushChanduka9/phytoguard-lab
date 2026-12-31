@@ -1,0 +1,194 @@
+.wind-map__grid {
+  display: grid;
+  gap: var(--space-2xl) var(--gap-columns);
+}
+
+.wind-map .source {
+  margin-block-start: var(--space-lg);
+}
+
+@media (min-width: 1000px) {
+  .wind-map__grid {
+    grid-template-columns: minmax(0, 9fr) minmax(0, 3fr);
+  }
+
+  .wind-map .facts {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+}
+
+/* --- three splits ----------------------------------------------------------------- */
+
+.splits {
+  display: grid;
+  gap: var(--space-xl) var(--gap-columns);
+}
+
+.splits > div {
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+}
+
+.splits dt {
+  font-weight: var(--weight-strong);
+}
+
+.splits__value {
+  font-size: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.splits .signed__bar {
+  height: 28px;
+  background:
+    linear-gradient(currentColor, currentColor) 50% / 2px 100% no-repeat,
+    linear-gradient(var(--color-rule-2), var(--color-rule-2)) center / 100% 1px no-repeat;
+}
+
+.splits .signed__bar span {
+  margin-block: var(--space-2xs);
+}
+
+.splits__note {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.splits + .source {
+  margin-block-start: var(--space-xl);
+}
+
+@media (min-width: 800px) {
+  .splits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --- compass ---------------------------------------------------------------------- */
+
+.winds {
+  align-items: center;
+}
+
+.compass {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+}
+
+.compass__ring {
+  fill: none;
+  stroke: var(--color-rule);
+  stroke-width: 1.5px;
+}
+
+/* Labels keep a rim of paper, so a ring never runs through the words. */
+.compass text {
+  paint-order: stroke;
+  stroke: var(--color-paper);
+  stroke-linejoin: round;
+  stroke-width: 6px;
+}
+
+.compass__pole,
+.compass__speed {
+  fill: var(--color-ink-3);
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.compass__pole {
+  font-size: 15px;
+  font-weight: var(--weight-strong);
+}
+
+.compass__arrow line {
+  stroke: currentColor;
+  stroke-width: 5px;
+}
+
+.compass__arrow path {
+  fill: currentColor;
+}
+
+.compass__arrow text {
+  fill: currentColor;
+  font-size: 16px;
+  font-weight: var(--weight-strong);
+}
+
+.compass__arrow[data-kind="weather"] {
+  color: var(--color-weather);
+}
+
+.compass__arrow[data-kind="tracer"] {
+  color: var(--color-tracer);
+}
+
+.compass__arrow[data-kind="model"] {
+  color: var(--color-ink);
+}
+
+.compass__arrow[data-kind="model"] line {
+  stroke-dasharray: 10 6;
+}
+
+.compass__hub {
+  fill: var(--color-ink);
+}
+
+@media (max-width: 699px) {
+  .compass__speed {
+    font-size: 18px;
+  }
+
+  .compass__pole,
+  .compass__arrow text {
+    font-size: 21px;
+  }
+}
+
+/* --- reasons ------------------------------------------------------------------------ */
+
+.reasons {
+  display: grid;
+  gap: var(--space-xl) var(--gap-columns);
+}
+
+.reasons li {
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+  padding-block-start: var(--space-md);
+  border-block-start: 2px solid var(--color-ink);
+}
+
+.reasons p {
+  color: var(--color-ink-2);
+}
+
+@media (min-width: 700px) {
+  .reasons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .reasons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.wind-note {
+  margin-block-start: var(--space-2xl);
+}
+
+.hash {
+  max-width: none;
+  margin-block-start: var(--space-lg);
+}

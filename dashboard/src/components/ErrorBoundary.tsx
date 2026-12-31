@@ -19,25 +19,25 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     const { error } = this.state;
     if (!error) return this.props.children;
+    // Browsers word it differently, but code that never arrived always names a "module".
+    const neverArrived = /module/i.test(error.message);
     return (
-      <section className="panel">
-        <div className="panel__head">
-          <h2>This page did not render</h2>
-        </div>
-        <div className="panel__body">
-          <p>
-            The exported data did not match what this page expected. Re-run the export, then reload:
-          </p>
-          <p className="measured" style={{ color: "var(--color-ink)" }}>
-            python dashboard/scripts/export_data.py
-          </p>
-          <p>{error.message}</p>
-          <p>
-            <button type="button" className="btn" onClick={() => this.setState({ error: null })}>
-              Try this page again
-            </button>
-          </p>
-        </div>
+      <section className="wrap broken">
+        <h1>This page didn&rsquo;t load</h1>
+        {neverArrived ? (
+          <p>Its files never arrived. Check that the server is still running.</p>
+        ) : (
+          <>
+            <p>The exported data isn&rsquo;t what the page expected. Export it again.</p>
+            <p>
+              <code>python dashboard/scripts/export_data.py</code>
+            </p>
+          </>
+        )}
+        <p className="aside">{error.message}</p>
+        <button type="button" className="button" onClick={() => window.location.reload()}>
+          Reload the page
+        </button>
       </section>
     );
   }

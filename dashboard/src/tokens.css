@@ -1,27 +1,119 @@
+/* Hallmark · v2.0.0 · theme: custom · idea: "a hundred leaves: the site counts disease the way the nursery did, one leaf at a time" · vibe: "monsoon light, wet leaves, plain counting" · nav: wordmark left, six plain links right · footer: a deep-green sources ledger · hero: canopy over a season chart that drives it · posture: headline low left, leaves from the top right · axes: light, flared sans, leaf green with rust and rain blue */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: R, several sections gave one result twice, as a chart and again as a table; merged into tables that carry their own bars */
+/* Hallmark · waive 80 · a chart of real data, named as one by its aria-label · the leaves carry the nursery's weekly counts, and the lab has no photographs to show */
+/* Hallmark · waive 82 · a chart whose marks differ, spotted against clean · a share of a hundred leaves is what the nursery measured, and the season handle changes it */
+/* Hallmark · answered F3 · base.css balances every h1, h2 and h3 */
+/* Hallmark · dismissed F4 · .button--deep is an outline on the deep green, so each page keeps one filled button */
+/* Hallmark · dismissed F6 · .p-figure is one still number in a thumbnail, with nothing lined up under it */
+/* Hallmark · dismissed F25 · the week column stays pinned while the readings scroll sideways */
+/* Hallmark · dismissed 58 · the hero's second sentence is the result, and the last screen's extra words are licence credits */
 :root {
-  color-scheme: dark;
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
-  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(17% 0.008 250); --color-paper-2: oklch(21% 0.009 250); --color-paper-3: oklch(13.5% 0.007 250);
-  --color-ink: oklch(95% 0.005 250); --color-ink-2: oklch(83% 0.008 250); --color-muted: oklch(71% 0.01 250);
-  --color-rule: oklch(31% 0.01 250); --color-rule-2: oklch(42% 0.012 250);
-  /* Console's signal is amber; the brief anchors on leaf green, so green takes that role.
-     The theme's rule is kept: one colour is the field, one is the instrument. */
-  --color-accent: oklch(68% 0.16 145); --color-accent-ink: oklch(16% 0.03 145); --color-accent-soft: oklch(27% 0.05 145); --color-focus: oklch(70% 0.18 145);
-  --color-cool: oklch(66% 0.14 245); --color-cool-soft: oklch(27% 0.05 245);
-  /* Chart roles, validated for colour-blind separation on --color-paper-2. */
-  --chart-field: var(--color-accent); --chart-instrument: var(--color-cool); --chart-context: var(--color-muted);
-  --chart-grid: var(--color-rule); --chart-axis: var(--color-muted);
-  --color-ok: oklch(76% 0.15 150); --color-ok-soft: oklch(24.5% 0.03 150); --color-bad: oklch(70% 0.17 25); --color-bad-soft: oklch(24.5% 0.035 25);
-  --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
-  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
-  --radius-card: 10px; --radius-pill: 6px; --rule-hair: 1px;
-  --shadow-card: none;
-  --tracking-display: -0.03em; --display-weight: 500;
+  color-scheme: light;
+
+  /* Type: one family. Display wears Commissioner's flared terminals, text does not. */
+  --font-text: "Commissioner Variable", "Segoe UI", system-ui, sans-serif;
+  --flared: "FLAR" 100;
+  --plain: "FLAR" 0;
+  --weight-text: 400;
+  --weight-strong: 560;
+  --weight-display: 640;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --text-h2: clamp(2rem, 1.35rem + 2.2vw, 3.5rem);
+  --text-h1: clamp(2.375rem, 1.5rem + 3.3vw, 4.5rem);
+  --text-hero: clamp(2.875rem, 1.2rem + 6vw, 6.5rem);
+  --text-figure: clamp(2.25rem, 1.6rem + 2.2vw, 3.75rem);
+  --text-verdict: clamp(4rem, 2rem + 9vw, 10rem);
+
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-section: clamp(88px, 11vw, 168px);
+  --space-section-s: clamp(64px, 8vw, 120px);
+
+  --container: 1360px;
+  --gutter: clamp(16px, 5vw, 64px);
+  --gap-columns: clamp(24px, 4vw, 56px);
+  --radius: 10px;
+  --radius-inner: 6px;
+
+  /* Ground: an overcast monsoon sky, and the paper the counts were written on. */
+  --color-sky-high: oklch(80% 0.032 222);
+  --color-sky: oklch(87% 0.022 212);
+  --color-sky-low: oklch(93% 0.014 196);
+  --color-paper: oklch(98% 0.007 150);
+  --color-paper-2: oklch(95% 0.014 152);
+  --color-paper-3: oklch(91.5% 0.02 152);
+  --color-rule: oklch(86% 0.018 155);
+  --color-rule-2: oklch(63% 0.035 156);
+
+  --color-ink: oklch(23% 0.045 158);
+  --color-ink-2: oklch(38% 0.036 158);
+  --color-ink-3: oklch(46% 0.032 158);
+
+  --color-deep: oklch(29% 0.06 156);
+  --color-deep-2: oklch(35% 0.066 155);
+  --color-deep-rule: oklch(46% 0.06 155);
+  --color-on-deep: oklch(97% 0.014 140);
+  --color-on-deep-2: oklch(86% 0.034 145);
+
+  --color-leaf: oklch(45% 0.115 149);
+  --color-leaf-hover: oklch(39% 0.1 150);
+  --color-leaf-soft: oklch(92% 0.05 142);
+  --color-flush: oklch(86% 0.17 126);
+  --color-focus: oklch(45% 0.16 262);
+  --color-focus-deep: oklch(88% 0.15 100);
+
+  /* What a colour means never changes: rust is disease, blue is weather, plum is the tracer,
+   * ink is a model. Checked for colour-blind separation on paper and on deep green. */
+  --color-disease: oklch(56% 0.15 45);
+  --color-disease-ink: oklch(47% 0.135 42);
+  --color-disease-soft: oklch(91% 0.045 55);
+  --color-weather: oklch(52% 0.11 240);
+  --color-weather-ink: oklch(44% 0.1 243);
+  --color-tracer: oklch(45% 0.12 330);
+  --color-land: oklch(91% 0.026 135);
+  --color-water: oklch(94.5% 0.014 215);
+
+  --chart-disease: var(--color-disease);
+  --chart-weather: var(--color-weather);
+  --chart-model: var(--color-ink);
+  --chart-context: oklch(66% 0.03 158);
+  --chart-grid: var(--color-rule);
+  --chart-axis: var(--color-ink-3);
+
+  --shadow-card: 0 1px 1px oklch(23% 0.045 158 / 0.06), 0 14px 34px -14px oklch(23% 0.045 158 / 0.28);
+  --shadow-pop: 0 2px 4px oklch(23% 0.045 158 / 0.08), 0 12px 28px -8px oklch(23% 0.045 158 / 0.32);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 520ms;
+
+  --z-raised: 10;
+  --z-nav: 300;
+  --z-tooltip: 600;
+}
+
+/* The deep-green ground swaps the chart roles for lighter steps of the same hues. */
+.on-deep {
+  --chart-disease: oklch(68% 0.155 48);
+  --chart-weather: oklch(66% 0.11 235);
+  --chart-model: var(--color-on-deep);
+  --chart-context: oklch(68% 0.05 152);
+  --chart-grid: oklch(41% 0.055 155);
+  --chart-axis: var(--color-on-deep-2);
+  --color-focus: var(--color-focus-deep);
 }

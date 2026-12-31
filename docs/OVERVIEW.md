@@ -1,98 +1,108 @@
-# The dashboard: what it is and how to run it
+# The PhytoGuard site: what it is and how to run it
 
-A six-page React screen that reads this repository's own data and results and shows them as they are. It is a **reading room for one research lab**, not a forecasting product: nothing in it predicts anything in the field, and every figure on screen is traceable to a file in this repo.
+A website over this repository's own data and results: a landing page that tells the story, and six pages for exploring it. It shows what the lab has already produced. It doesn't forecast anything, and every figure on it traces back to a file in this repo.
 
-## How to run it
+## Run it
 
-Three commands, from the repository root.
+From the repository root. The first command is needed once.
 
 ```text
-python -m pip install -r requirements.txt
 npm install --prefix dashboard
-python dashboard/scripts/export_data.py
 npm run dev --prefix dashboard
 ```
 
-Then open <http://localhost:5173/>.
+Then open <http://localhost:5173>. Opening `index.html` as a file won't work, because the site needs its server.
 
-The export step is only needed once, and again whenever the data or the models change. It writes `dashboard/src/data/phytoguard.json`; the dev server and the build both read that file, so the dashboard needs no Python at run time.
+The data is already exported. Run these only after the data or a model changes:
 
-| Command | What it does |
+```text
+python -m pip install -r requirements.txt
+python dashboard/scripts/export_data.py
+```
+
+| Other commands | What they do |
 | --- | --- |
-| `python dashboard/scripts/export_data.py` | Re-runs the repo's loaders and models, writes the JSON |
-| `npm run dev --prefix dashboard` | Dev server on port 5173 |
-| `npm run build --prefix dashboard` | Type-check and build to `dashboard/dist` |
-| `npm run lint --prefix dashboard` | oxlint |
-| `python -m pytest` | The repo's own 30 tests, unchanged |
+| `npm run build --prefix dashboard` | Check the types and build into `dashboard/dist` |
+| `npm run preview --prefix dashboard` | Serve that build on port 4173 |
+| `npm run lint --prefix dashboard` | Lint with oxlint |
+| `python -m pytest` | Run the repo's own 30 tests |
 
 ## The stack
 
 | Part | Choice | Why |
 | --- | --- | --- |
-| Build | Vite 8 | Fast dev server, one static `dist/` at the end |
-| UI | React 19 + TypeScript 7 | The brief asked for React; types keep the JSON shape honest |
-| Charts | Recharts 3 | Asked for by name |
-| Data | One JSON file, bundled at build time | No API, no server, no network at run time |
-| Routing | Hash routes, hand-rolled (`src/lib/router.ts`) | Six static pages; a router library would be more moving parts than routes |
-| Styling | Plain CSS with custom properties (`tokens.css`, `base.css`, `app.css`) | Hallmark's token scaffold; no CSS framework |
+| Build | Vite 8 | Quick dev server, and a static folder at the end |
+| Pages | React 19, TypeScript 7 | The types keep the pages honest about the shape of the data |
+| Charts | Recharts 3 | Bars, lines and scatter plots with tooltips |
+| Leaves | three.js | A hundred lit, moving leaves is too much for SVG. Only the two pages that draw them load it |
+| Data | One JSON file, bundled into the site | No API, database or network at run time |
+| Routing | `src/lib/router.ts`, 68 lines | Pages and filters live in the link, so a link reopens the same view |
+| Styling | Plain CSS, with every colour, size and space named in `src/tokens.css` | No framework to learn |
 
 ## How the parts fit
 
 ```text
 data/raw/coffee/table_s1.csv ─┐
-src/disease/*.py              ├─> dashboard/scripts/export_data.py ─> src/data/phytoguard.json
-research/transport/*.json     │        (read-only, re-runs the models)              │
-research/STATUS.md, go_nogo.md┘                                                     │
-                                                                                    v
-                                      src/pages/*.tsx  <──  src/data/types.ts  <──  bundled by Vite
-                                             │
-                                      src/components/*  (Panel, Controls, Charts, CoordinatePlot)
-                                             │
-                                      src/lib/*  (router, format, chart colours, predict)
+src/disease, src/transport    ├─> scripts/export_data.py ─> src/data/phytoguard.json
+research/ (json and md) ──────┘                                      │
+                                                                     v
+                         src/main.tsx ─> App.tsx ─┬─> landing/       the story, at #/
+                                                  └─> pages/         the six pages
+                                                         │
+                                        both use ────────┴─> components/   charts, maps, controls
+                                                             scene/        the leaves
+                                                             lib/          router, formatting, the linear model
 ```
 
-`export_data.py` is the **only** Python the dashboard adds, and it writes nothing outside `dashboard/`. It imports the repo's own loaders and model code and re-runs them, rather than copying numbers out of result files, so the metrics on screen are produced by the same code path as `python -m src.disease.train_baselines --coffee-s1`. It also re-reads the stored artefact at `research/data/coffee_s1_exploratory_baselines.json` and records, per model, whether the live run still matches it.
+`export_data.py` is the only Python the site adds. It imports the repo's own loaders and models and runs them again, so the scores come from the same code as `python -m src.disease.train_baselines --coffee-s1`. It writes one file, inside `dashboard/`, and uses no network.
 
-It takes no network. The Brazil wheat site coordinates come from the committed `blastwheat.json`, because `src.disease.blastwheat.load_panel` would fetch NASA POWER.
+**The leaves are a chart.** There are always a hundred, and as many have spots as the nursery counted in every hundred that week. How many is data. Which ones is drawn at random. A browser without 3D graphics gets flat leaves with the same counts, and the scene keeps still for anyone who has asked their computer for less motion.
 
-### One request, traced end to end
+### One change, start to finish
 
-Moving the rainfall slider on **Try it**:
+Moving a slider on **Try it**:
 
-1. `Slider` writes the value into the URL hash (`src/components/Controls.tsx`).
-2. `useRoute` in `src/lib/router.ts` re-reads the hash through `useSyncExternalStore`, so the state lives in the address bar and a link reproduces the screen.
-3. `predictIncidence` in `src/lib/predict.ts` standardises the five inputs with the scaler means and scales exported from the fitted `Pipeline`, multiplies by the exported coefficients and adds the intercept.
-4. The page prints the result, the per-feature contributions, and the label saying it is exploratory.
+1. The slider passes its value to `setParams` in `src/lib/router.ts`, which writes it into the link.
+2. The link has changed, so React draws the page again with the new value.
+3. `predictIncidence` in `src/lib/predict.ts` scales the five readings, multiplies them by the coefficients the export wrote out, and adds the intercept.
+4. The page prints the answer and gives it to the leaf scene, which spots that many leaves.
 
-No model runs in the browser. The arithmetic is the linear model's own, with the coefficients that `scikit-learn` fitted on 2018 and the export wrote out.
+No model is trained in the browser. It repeats the arithmetic of the linear regression that scikit-learn fitted on 2018.
 
-## The six pages
+## The pages
 
-| Page | What it shows | Source |
+| Page | What it shows | Where it comes from |
 | --- | --- | --- |
-| Overview | The research question, the NO-GO gate as recorded, completion by slice, and the twelve study sites plotted by coordinate | `README.md`, `research/decisions/go_nogo.md`, `research/STATUS.md`, `data/catalog.csv` |
-| Disease and weather | 44 weekly rows of leaf-spot incidence for 2018 and 2019 against rainfall, temperature and humidity, with year and week filters | `data/raw/coffee/table_s1.csv` |
-| Models | MAE, RMSE and R² for five models on the 2019 holdout, and predicted against actual | `src/disease/train_baselines.py`, `src/disease/metrics.py` |
-| Try it | Five weather sliders and the linear model's predicted incidence, labelled exploratory | the fitted `Pipeline(StandardScaler, LinearRegression)` |
-| Transport | The CAPTEX baselines, where they fail, and why | `research/transport/*.json` |
-| Farmer card | The advice text the repo would issue at each evidence level | `src/disease/recommendations.py`, `src/fusion/policy.py` |
+| Landing | The question, two seasons of counts, how far off the models were, and the NO-GO | The same sources as the pages below |
+| Overview | The research question, the seven go or no-go decisions, both maps, and progress | `README.md`, `research/decisions/go_nogo.md`, `research/STATUS.md`, `data/catalog.csv` |
+| Disease and weather | 44 weekly counts against rain, temperature and humidity, with filters | `data/raw/coffee/table_s1.csv` |
+| Models | MAE, RMSE and R² on 2019, and predicted against counted | `src/disease/train_baselines.py`, `src/disease/metrics.py` |
+| Try it | Five weather sliders and the linear model's answer, labelled exploratory | The fitted scaler and linear regression |
+| Transport | The 1983 gas release, how each wind model scored, and why they fail | `research/transport/`, `third_party/phytoguard/data/noaa/captex2_meas.txt` |
+| Farmer card | What a grower would be told at each level of evidence | `src/disease/recommendations.py`, `src/fusion/policy.py` |
 
-## The rules the pages keep
+## Rules the pages keep
 
-- **Every number comes from this repo.** Nothing is typed in by hand, estimated, or rounded for effect. The JSON records the commit it was built from.
-- **Weak results are shown as weak.** Every R² on the 2019 holdout is negative: no model beats predicting the training mean. The Models page says so in the largest type on the page rather than in a footnote.
-- **It is not a forecast.** There is no live weather feed, no horizon, no risk level for a real place. The masthead says "research lab, not a forecast" on every page.
-- **No pesticide advice.** The farmer card shows what `recommendations.py` actually returns, including `chemical_advice: none, by design`.
-- **CAPTEX is not disease evidence.** It released an inert perfluorocarbon tracer in eastern North America in 1983. The Transport page says, on the page, that skill or failure there says nothing about coffee.
-- **Brazil is not India.** The eleven wheat-blast sites are labelled as Brazil wherever they appear, and the Overview carries the gate's own wording: a Brazil stand-in does not count as an India label.
+- **Weak results are shown as weak.** Every R² on 2019 is negative, which is worse than writing down 2019's own average every week. Random forest has the lowest RMSE, 10.73 against 11.08 for repeating the 2018 average. On MAE nothing beats that average.
+- **It isn't a forecast.** There is no live weather and no risk level for a real place.
+- **No pesticide advice.** The farmer card prints what `recommendations.py` returns, and its chemical advice is always none.
+- **The gas release isn't evidence about disease.** CAPTEX tracked an inert gas over North America in 1983. The Transport page says so at the top.
+- **Brazil isn't India.** The eleven wheat sites are labelled as Brazil wherever they appear.
 
-## Known gaps, found while building this
+## What doesn't come from the repo
 
-- **XGBoost drifts from the stored artefact.** The live run here (xgboost 3.2.0) gives MAE 9.663 / RMSE 11.037 / R² −1.742; `research/data/coffee_s1_exploratory_baselines.json` records 9.771 / 11.141 / −1.794. The other three recorded models match exactly. `requirements.txt` pins only `xgboost>=2.0`, so this is a version difference, not a code change. The Models page shows both numbers rather than hiding the gap.
-- **Two different completion figures for the same slice.** `research/STATUS.md` puts "lab you can demo to a supervisor" at 65%; `src/product.py`'s `snapshot()` returns `overall_lab_demo_pct: 60`. The dashboard uses `STATUS.md`. Worth reconciling in the repo.
-- **The logistic outbreak classifier reports PR-AUC 1.0**, which is an artefact of a 0.952 positive rate on 21 test weeks, not skill. The page says this beside the number.
-- **One site, two seasons, 44 rows.** Nothing here is independent validation, and the gate file already says so.
+- **Coastlines and lakes** are from Natural Earth (1:50m, public domain), trimmed into `src/data/outlines.json`. They only draw the maps. No political borders are drawn for India or Brazil.
+- **The typeface** is Commissioner (SIL Open Font License). It is bundled, so the site contacts no other server.
+- **The centre of the gas** on the Transport map is worked out by the export: the average position of the stations that found gas, weighted by how much they found. It is left out for hours with fewer than three detections, or where the peak is under ten times the smallest reading in the file. Distances use the lab's own flat map.
 
-## What was not changed
+## Known gaps
 
-No file under `src/`, `data/`, `research/`, `tests/` or `paper/` was modified. The dashboard lives entirely in `dashboard/`, plus this file and `.claude/launch.json`.
+- **XGBoost doesn't match the stored run.** Version 3.2.0 gives RMSE 11.037 and R² −1.742. `research/data/coffee_s1_exploratory_baselines.json` has 11.141 and −1.794. `requirements.txt` allows any version from 2.0, so the version is the likely cause. The other three models match exactly, and the Models page shows both results.
+- **Gradient boosting never learns anything.** Its default settings want 20 weeks on each side of a split and it is given 21 in all, so it returns the 2018 average every time.
+- **The outbreak classifier's perfect score means nothing.** Its PR-AUC is 1.00, but 20 of the 21 test weeks were outbreaks, and saying yes every week scores 0.95.
+- **Two completion figures differ, on purpose.** `research/STATUS.md` says 65% for the demo and `src/product.py` says 60. Both stay as they are, and the site uses `STATUS.md`.
+- **It is one nursery and two seasons.** Nothing here is independent validation.
+
+## What wasn't changed
+
+Nothing under `src/`, `data/`, `research/`, `tests/` or `paper/`. The site lives in `dashboard/`. Outside it are only this file, `.claude/launch.json` and three lines of `.gitignore`.

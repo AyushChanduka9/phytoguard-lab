@@ -31,6 +31,7 @@ from src.disease.metrics import brier, pr_auc, regression_report  # noqa: E402
 from src.disease.recommendations import farmer_card  # noqa: E402
 from src.disease.splits import leave_last_season_out  # noqa: E402
 from src.fusion.policy import fusion_allowed  # noqa: E402
+from src.transport.captex_eval import DEFAULT_FILE, SOURCE_LAT, SOURCE_LON, load_captex  # noqa: E402
 
 OUT = ROOT / "dashboard" / "src" / "data" / "phytoguard.json"
 
@@ -134,6 +135,9 @@ def status_block() -> dict:
             continue
         gate_rows.append({"track": row[0], "decision": row[1], "why": row[2]})
 
+    flip = re.search(r"## What would flip Paper A to GO\s+(.+?)\n## ", gate, re.S)
+    would_change = [plain(line) for line in re.findall(r"^\d+\.\s+(.+)$", flip.group(1), re.M)] if flip else []
+
     question = ""
     match = re.search(r"\*\*Question:\*\*\s*(.+)", readme)
     if match:
@@ -143,6 +147,7 @@ def status_block() -> dict:
         "question": question,
         "completion": completion,
         "gate_outcomes": gate_rows,
+        "would_change_decision": would_change,
         "gate_date": re.search(r"# Go / no-go — (.+)", gate).group(1).strip(),
         "status_date": re.search(r"# Completion \(honest, (.+?)\)", status).group(1).strip(),
         "publication_scoring_refused": "**NO-GO**" in gate,
@@ -438,6 +443,39 @@ def models_block() -> dict:
 # --- 5. transport ------------------------------------------------------------
 
 
+def cloud_centre(group: pd.DataFrame, smallest: float) -> list[float] | None:
+    """Concentration-weighted mean position of the measured gas, in km east and north of the
+    release. Left out when a sampling time is too thin to have a centre: fewer than three
+    detections, or a peak under ten times the smallest value the file ever records."""
+    found = group[group["measured"] > 0]
+    if len(found) < 3 or found["measured"].max() < 10 * smallest:
+        return None
+    weight = found["measured"] / found["measured"].sum()
+    return [round(float((found[axis] * weight).sum()), 1) for axis in ("east_km", "north_km")]
+
+
+def tracer_samples() -> dict:
+    """The CAPTEX release 2 samples themselves, grouped by sampling time, for the map."""
+    frame = load_captex(DEFAULT_FILE)
+    smallest = float(frame.loc[frame["measured"] > 0, "measured"].min())
+    stations = frame.drop_duplicates("station").set_index("station")[["lat", "lon"]]
+    order = {name: i for i, name in enumerate(stations.index)}
+    return {
+        "source_file": DEFAULT_FILE.relative_to(ROOT).as_posix(),
+        "release": {"lat": SOURCE_LAT, "lon": SOURCE_LON, "time": "1983-09-25T17:00:00"},
+        "stations": [[round(row.lat, 2), round(row.lon, 2)] for row in stations.itertuples()],
+        "times": [
+            {
+                "hours": float(group["hours"].iloc[0]),
+                "time": time.isoformat(),
+                "samples": [[order[row.station], float(row.measured)] for row in group.itertuples()],
+                "centre_km": cloud_centre(group, smallest),
+            }
+            for time, group in frame.groupby("time")
+        ],
+    }
+
+
 def transport_block() -> dict:
     baseline = load_json("research/transport/captex_baseline_results.json")
     diagnosis = load_json("research/transport/captex_failure_diagnosis.json")
@@ -512,6 +550,12 @@ def transport_block() -> dict:
             "rows": ordered_rows,
         },
         "splits": splits,
+        "puff_fit": {
+            "bearing_deg": ordered["gaussian_puff"]["parameters"]["bearing"],
+            "speed_kmh": ordered["gaussian_puff"]["parameters"]["speed"],
+            "crosswind_growth": ordered["gaussian_puff"]["parameters"]["growth"],
+        },
+        "tracer": tracer_samples(),
         "meteo": {
             "mean_era5_bearing_holdout_deg": round(meteo["mean_era5_bearing_holdout_deg"], 1),
             "mean_era5_speed_holdout_kmh": round(meteo["mean_era5_speed_holdout_kmh"], 2),

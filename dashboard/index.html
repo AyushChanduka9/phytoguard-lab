@@ -3,20 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PhytoGuard research lab</title>
     <meta
       name="description"
-      content="A reading room for the PhytoGuard research lab: observed coffee leaf-spot weeks against weather, model scores on a held-out season, and the CAPTEX transport baselines. Not a forecast."
+      content="A student lab asks whether weather can warn of coffee leaf spot. Every week counted, every model scored, and what failed. Not a forecast."
     />
-    <title>PhytoGuard research lab</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="theme-color" content="#c5d8dd" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>PhytoGuard needs JavaScript to draw its charts.</noscript>
+    <script>
+      // Opened as a file instead of through the server, the app can't load. Say so, not a blank page.
+      if (!location.protocol.startsWith("http")) {
+        const root = document.getElementById("root");
+        root.textContent =
+          "This page needs its server. In the project folder run: npm run dev --prefix dashboard. Then open http://localhost:5173";
+        root.style.cssText = "max-width: 44ch; margin: 4rem auto; padding: 0 1rem; line-height: 1.5";
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

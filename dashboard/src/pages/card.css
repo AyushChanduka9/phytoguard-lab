@@ -1,0 +1,203 @@
+/* Hallmark · v2.0.0 · theme: custom · stamp, critique and tokens are in src/tokens.css */
+.advice {
+  display: grid;
+  gap: var(--space-2xl) var(--gap-columns);
+}
+
+.advice > * {
+  min-width: 0;
+}
+
+.advice__text {
+  display: grid;
+  gap: var(--space-lg);
+  align-content: start;
+}
+
+.advice__lede {
+  max-width: 40ch;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+
+@media (min-width: 1000px) {
+  .advice {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    align-items: center;
+  }
+}
+
+/* --- the ladder of evidence ----------------------------------------------------- */
+
+.ladder {
+  display: grid;
+  gap: var(--space-xs);
+  max-width: 520px;
+}
+
+.ladder label {
+  position: relative;
+  cursor: pointer;
+}
+
+.ladder input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ladder__rung {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: center;
+  min-height: 72px;
+  padding: var(--space-xs) var(--space-md);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--color-paper);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.ladder__rung b,
+.ladder__rung b + span {
+  display: block;
+}
+
+.ladder__rung b + span {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.ladder__step {
+  color: var(--color-ink-3);
+  font-size: var(--text-figure);
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  text-align: center;
+}
+
+.ladder label:hover .ladder__rung {
+  background: var(--color-leaf-soft);
+}
+
+.ladder input:checked + .ladder__rung {
+  border-color: var(--color-leaf);
+}
+
+.ladder input:checked + .ladder__rung .ladder__step {
+  color: var(--color-leaf);
+}
+
+.ladder input:focus-visible + .ladder__rung {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* --- the card itself --------------------------------------------------------------- */
+
+.slip {
+  display: grid;
+  gap: var(--space-lg);
+  padding: clamp(24px, 3.4vw, 48px);
+  border-block-start: 12px solid var(--color-leaf);
+  border-radius: var(--radius);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+}
+
+.slip__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: var(--weight-strong);
+}
+
+.slip h2 {
+  min-height: 3.6em;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+  line-height: 1.2;
+}
+
+.slip h3 {
+  font-size: var(--text-md);
+}
+
+.slip ol {
+  counter-reset: action;
+}
+
+.slip li {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr);
+  padding-block: var(--space-sm);
+  border-block-start: 1px solid var(--color-rule);
+  counter-increment: action;
+}
+
+.slip li::before {
+  color: var(--color-leaf);
+  content: counter(action);
+  font-weight: var(--weight-strong);
+}
+
+.slip dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: var(--space-md);
+  padding-block-start: var(--space-md);
+  border-block-start: 2px solid var(--color-ink);
+}
+
+.slip dt {
+  color: var(--color-ink-3);
+  font-size: var(--text-xs);
+}
+
+.slip dd {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  line-height: 1.35;
+}
+
+/* --- the rest ------------------------------------------------------------------------- */
+
+.refusal {
+  font-size: var(--text-lg);
+}
+
+.policy {
+  display: grid;
+  gap: var(--space-lg) var(--gap-columns);
+}
+
+.policy div {
+  padding-block-start: var(--space-md);
+  border-block-start: 2px solid var(--color-ink);
+}
+
+.policy dt {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.policy dd {
+  font-size: var(--text-h3);
+  font-variation-settings: var(--flared);
+  font-weight: var(--weight-display);
+  line-height: 1.25;
+}
+
+.policy__more {
+  margin-block: var(--space-lg) var(--space-md);
+}
+
+@media (min-width: 800px) {
+  .policy {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

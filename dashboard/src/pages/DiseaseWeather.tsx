@@ -1,362 +1,341 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { ChartFrame, ChartTooltip, Legend } from "../components/Charts";
-import { ChipGroup, NumberField, Select } from "../components/Controls";
-import { Empty, Notice, Panel, Stat } from "../components/Panel";
-import type { Payload, WeekRow } from "../data/types";
-import { AXIS, LINE_WIDTH, useChartColors } from "../lib/chart";
-import { fixed } from "../lib/format";
+import { useMemo } from "react";
+import type { ReactNode } from "react";
+import { Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Choice, WeekRange } from "../components/Controls";
+import { PageHead, Section, Source, Table } from "../components/Page";
+import { SignedBars } from "../components/SignedBars";
+import { SeasonKeys, WeekScatter, WeekTip } from "../components/WeekScatter";
+import type { Payload, WeekRow, YearSummary } from "../data/types";
+import { AXIS, COLOR, monthOf, monthTicks, useNarrow } from "../lib/chart";
+import { clamp, day, fixed, signed } from "../lib/format";
+import type { PageProps } from "../lib/router";
+import { pearson, READINGS } from "../lib/weather";
+import type { Reading } from "../lib/weather";
+import "./disease.css";
 
-const WEATHER = [
-  { key: "rainfall", label: "Rainfall", unit: " mm", form: "bar", places: 1 },
-  { key: "tmin", label: "Minimum temperature", unit: " \u00b0C", form: "line", places: 1 },
-  { key: "tmax", label: "Maximum temperature", unit: " \u00b0C", form: "line", places: 1 },
-  { key: "rh_morning", label: "Morning humidity", unit: "%", form: "line", places: 1 },
-  { key: "rh_evening", label: "Evening humidity", unit: "%", form: "line", places: 1 },
+const SEASONS = [
+  { value: "both", label: "Both" },
+  { value: "2018", label: "2018" },
+  { value: "2019", label: "2019" },
 ] as const;
 
-type WeatherKey = (typeof WEATHER)[number]["key"];
+type Season = (typeof SEASONS)[number]["value"];
 
-const CORRELATION_LABEL: Record<string, string> = {
-  rainfall: "Weekly rainfall",
-  tmin: "Minimum temperature",
-  tmax: "Maximum temperature",
-  rh_morning: "Morning humidity",
-  rh_evening: "Evening humidity",
-  severity: "Leaf-spot severity",
-};
-
-export function DiseaseWeather({
-  data,
-  params,
-  setParams,
-}: {
-  data: Payload;
-  params: URLSearchParams;
-  setParams: (next: Record<string, string | null>) => void;
-}) {
-  const colors = useChartColors();
+export default function DiseaseWeather({ data, params, setParams }: { data: Payload } & PageProps) {
   const { weekly } = data;
   const [firstWeek, lastWeek] = weekly.week_range;
 
-  const year = (params.get("year") ?? "both") as "2018" | "2019" | "both";
-  const weather = (params.get("weather") ?? "rainfall") as WeatherKey;
-  const from = clamp(Number(params.get("from") ?? firstWeek), firstWeek, lastWeek);
-  const to = clamp(Number(params.get("to") ?? lastWeek), firstWeek, lastWeek);
+  // Every filter lives in the URL. An absent or odd value falls back to the whole record.
+  const season: Season = SEASONS.find((s) => s.value === params.get("year"))?.value ?? "both";
+  const reading = READINGS.find((r) => r.key === params.get("weather")) ?? READINGS[0];
+  const week = (key: string, otherwise: number) => {
+    const asked = Number(params.get(key) ?? otherwise);
+    return Number.isFinite(asked) ? clamp(asked, firstWeek, lastWeek) : otherwise;
+  };
+  const [from, to] = [week("from", firstWeek), week("to", lastWeek)].sort((x, y) => x - y);
 
-  const spec = WEATHER.find((w) => w.key === weather) ?? WEATHER[0];
-  const lo = Math.min(from, to);
-  const hi = Math.max(from, to);
+  const rows = useMemo(
+    () => weekly.rows.filter((r) => r.week >= from && r.week <= to && (season === "both" || String(r.year) === season)),
+    [weekly, from, to, season],
+  );
 
-  const inRange = weekly.rows.filter((row) => row.week >= lo && row.week <= hi);
-  const shown = inRange.filter((row) => year === "both" || String(row.year) === year);
-
-  const weeks = Array.from(new Set(shown.map((row) => row.week))).sort((a, b) => a - b);
-  const series = weeks.map((week) => ({
-    week,
-    inc2018: pick(shown, 2018, week, "incidence"),
-    inc2019: pick(shown, 2019, week, "incidence"),
-    wx2018: pick(shown, 2018, week, weather),
-    wx2019: pick(shown, 2019, week, weather),
-  }));
-
-  const show2018 = year !== "2019";
-  const show2019 = year !== "2018";
-
-  const incidenceKeys = [
-    show2018 ? { label: "2018 incidence", color: colors.context, shape: "line" as const } : null,
-    show2019 ? { label: "2019 incidence", color: colors.field, shape: "line" as const } : null,
-  ].filter(Boolean) as { label: string; color: string; shape: "line" }[];
-
-  const weatherKeys = [
-    show2018
-      ? { label: `2018 ${spec.label.toLowerCase()}`, color: colors.context, shape: spec.form === "bar" ? ("dot" as const) : ("line" as const) }
-      : null,
-    show2019
-      ? { label: `2019 ${spec.label.toLowerCase()}`, color: colors.instrument, shape: spec.form === "bar" ? ("dot" as const) : ("line" as const) }
-      : null,
-  ].filter(Boolean) as { label: string; color: string; shape: "line" | "dot" }[];
+  const chooseReading = (
+    <Choice
+      legend="Weather reading"
+      value={reading.key}
+      options={READINGS.map((r) => ({ value: r.key, label: r.label }))}
+      onChange={(value) => setParams({ weather: value })}
+    />
+  );
 
   return (
     <>
-      <div className="pagehead">
-        <h1>Leaf spot, week by week, against the weather</h1>
-        <p className="lead">
-          Every observed week in Supplementary Table S1: one coffee nursery, two monsoon seasons,
-          standard weeks {firstWeek} to {lastWeek}. Disease and weather are drawn on separate axes
-          of their own, never on one chart with two scales.
-        </p>
-      </div>
-
-      <section className="panel" aria-labelledby="record-head">
-        <div className="controls">
-          <Select
-            label="Season"
-            value={year}
-            onChange={(value) => setParams({ year: value })}
-            options={[
-              { value: "both", label: "2018 and 2019" },
-              { value: "2018", label: "2018 only" },
-              { value: "2019", label: "2019 only" },
-            ]}
-            helper="2018 trains the models; 2019 is the holdout."
-          />
-          <NumberField
-            label="From week"
-            value={lo}
-            min={firstWeek}
-            max={lastWeek}
-            onChange={(value) => setParams({ from: String(value) })}
-          />
-          <NumberField
-            label="To week"
-            value={hi}
-            min={firstWeek}
-            max={lastWeek}
-            onChange={(value) => setParams({ to: String(value) })}
-            helper={`Standard weeks ${firstWeek} to ${lastWeek}.`}
-          />
-          <ChipGroup
-            legend="Weather series"
-            value={weather}
-            onChange={(value) => setParams({ weather: value })}
-            options={WEATHER.map((w) => ({ value: w.key, label: w.label }))}
-          />
-        </div>
-
-        <div className="panel__head">
-          <h2 id="record-head">The season record</h2>
-          <span className="panel__source">{weekly.source_file}</span>
-        </div>
-
-        {series.length === 0 ? (
-          <Empty
-            what="No weeks in this range."
-            why={`Table S1 holds standard weeks ${firstWeek} to ${lastWeek} for 2018 and 2019 only.`}
-            action={
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() =>
-                  setParams({ from: String(firstWeek), to: String(lastWeek), year: "both" })
-                }
-              >
-                Show every week
-              </button>
-            }
-          />
-        ) : (
-          <div className="panel__body">
-            <Legend items={incidenceKeys} />
-            <ChartFrame
-              height={260}
-              caption={`Observed weekly mean leaf-spot incidence, in percent of leaves infected. ${shown.length} weeks shown.`}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={series} margin={{ top: 4, right: 12, bottom: 4, left: 4 }}>
-                  <CartesianGrid stroke={colors.grid} vertical={false} />
-                  <XAxis
-                    {...AXIS}
-                    dataKey="week"
-                    stroke={colors.axis}
-                    label={{
-                      value: "standard week",
-                      position: "insideBottomRight",
-                      offset: -2,
-                      fill: colors.axis,
-                      fontSize: 12,
-                    }}
-                  />
-                  <YAxis {...AXIS} stroke={colors.axis} width={56} unit="%" />
-                  <Tooltip
-                    cursor={{ stroke: colors.grid }}
-                    content={<ChartTooltip titlePrefix="Week " unit="%" places={2} />}
-                  />
-                  {show2018 ? (
-                    <Line
-                      type="monotone"
-                      dataKey="inc2018"
-                      name="2018 incidence"
-                      stroke={colors.context}
-                      strokeWidth={LINE_WIDTH}
-                      dot={false}
-                      connectNulls
-                      isAnimationActive={false}
-                    />
-                  ) : null}
-                  {show2019 ? (
-                    <Line
-                      type="monotone"
-                      dataKey="inc2019"
-                      name="2019 incidence"
-                      stroke={colors.field}
-                      strokeWidth={LINE_WIDTH}
-                      dot={false}
-                      connectNulls
-                      isAnimationActive={false}
-                    />
-                  ) : null}
-                </LineChart>
-              </ResponsiveContainer>
-            </ChartFrame>
-
-            <Legend items={weatherKeys} />
-            <ChartFrame
-              height={220}
-              caption={`${spec.label} for the same weeks, on its own axis. Recorded on site at CCRI; rainfall comes from a nearby IMD-approved station.`}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                {spec.form === "bar" ? (
-                  <BarChart data={series} margin={{ top: 4, right: 12, bottom: 4, left: 4 }}>
-                    <CartesianGrid stroke={colors.grid} vertical={false} />
-                    <XAxis {...AXIS} dataKey="week" stroke={colors.axis} />
-                    <YAxis {...AXIS} stroke={colors.axis} width={56} />
-                    <Tooltip
-                      cursor={{ fill: colors.grid, fillOpacity: 0.35 }}
-                      content={<ChartTooltip titlePrefix="Week " unit={spec.unit} places={spec.places} />}
-                    />
-                    {show2018 ? (
-                      <Bar
-                        dataKey="wx2018"
-                        name={`2018 ${spec.label.toLowerCase()}`}
-                        fill={colors.context}
-                        radius={[2, 2, 0, 0]}
-                        maxBarSize={14}
-                        isAnimationActive={false}
-                      />
-                    ) : null}
-                    {show2019 ? (
-                      <Bar
-                        dataKey="wx2019"
-                        name={`2019 ${spec.label.toLowerCase()}`}
-                        fill={colors.instrument}
-                        radius={[2, 2, 0, 0]}
-                        maxBarSize={14}
-                        isAnimationActive={false}
-                      />
-                    ) : null}
-                  </BarChart>
-                ) : (
-                  <LineChart data={series} margin={{ top: 4, right: 12, bottom: 4, left: 4 }}>
-                    <CartesianGrid stroke={colors.grid} vertical={false} />
-                    <XAxis {...AXIS} dataKey="week" stroke={colors.axis} />
-                    <YAxis {...AXIS} stroke={colors.axis} width={56} domain={["auto", "auto"]} />
-                    <Tooltip
-                      cursor={{ stroke: colors.grid }}
-                      content={<ChartTooltip titlePrefix="Week " unit={spec.unit} places={spec.places} />}
-                    />
-                    {show2018 ? (
-                      <Line
-                        type="monotone"
-                        dataKey="wx2018"
-                        name={`2018 ${spec.label.toLowerCase()}`}
-                        stroke={colors.context}
-                        strokeWidth={LINE_WIDTH}
-                        dot={false}
-                        connectNulls
-                        isAnimationActive={false}
-                      />
-                    ) : null}
-                    {show2019 ? (
-                      <Line
-                        type="monotone"
-                        dataKey="wx2019"
-                        name={`2019 ${spec.label.toLowerCase()}`}
-                        stroke={colors.instrument}
-                        strokeWidth={LINE_WIDTH}
-                        dot={false}
-                        connectNulls
-                        isAnimationActive={false}
-                      />
-                    ) : null}
-                  </LineChart>
-                )}
-              </ResponsiveContainer>
-            </ChartFrame>
-          </div>
-        )}
-      </section>
-
-      <div className="stats">
-        {(["2018", "2019"] as const).map((season) => {
-          const summary = weekly.by_year[season];
-          return (
-            <Stat
-              key={season}
-              label={`${season} mean incidence`}
-              value={fixed(summary.incidence_mean, 2)}
-              unit="%"
-              tone={season === "2019" ? "field" : undefined}
-              note={`Peak ${fixed(summary.incidence_peak, 2)}% in week ${summary.incidence_peak_week}. Season rainfall ${fixed(summary.rainfall_total, 0)} mm.`}
+      <PageHead
+        title="Two seasons, week by week"
+        foot={
+          <div className="filters filters--head">
+            <Choice legend="Season" value={season} options={[...SEASONS]} onChange={(value) => setParams({ year: value })} />
+            {chooseReading}
+            <WeekRange
+              from={from}
+              to={to}
+              min={firstWeek}
+              max={lastWeek}
+              onChange={(nextFrom, nextTo) => setParams({ from: String(nextFrom), to: String(nextTo) })}
             />
-          );
-        })}
-        <Stat
-          label="Rainfall against incidence"
-          value={fixed(weekly.pearson_with_incidence.rainfall, 3)}
-          tone="instrument"
-          note="Pearson r across all 44 weeks. The source paper reports 0.76 for the same pair."
-        />
-        <Stat
-          label="Minimum temperature"
-          value={fixed(weekly.pearson_with_incidence.tmin, 3)}
-          note="Negative: cooler nights came with more disease, in these two seasons."
-        />
-      </div>
+          </div>
+        }
+      >
+        <p>What one coffee nursery counted each week, under the weather it counted in.</p>
+      </PageHead>
 
-      <Panel title="Correlation with incidence" source="data/raw/coffee/table_s1.csv">
-        <div className="tablewrap">
-          <table>
-            <caption>Pearson r across all {weekly.rows.length} weeks, both seasons pooled.</caption>
+      <Record rows={rows} reading={reading} />
+
+      <Section
+        title="2019 was wetter, and far more spotted"
+        intro={<p>The models learn from 2018 and are tested on 2019, so they start out expecting a milder year.</p>}
+      >
+        <Seasons years={weekly.by_year} />
+        <Source>
+          <code>{weekly.source_file}</code>
+        </Source>
+      </Section>
+
+      <Section
+        tone="tint"
+        title="Did they move together?"
+        intro={
+          <p>
+            Each dot is a week. If weather and leaf spot rose together, the dots climb to the right.
+          </p>
+        }
+      >
+        <Together rows={rows} reading={reading} all={weekly.pearson_with_incidence} total={weekly.rows.length}>
+          {chooseReading}
+        </Together>
+      </Section>
+
+      <Section title="Every week, in numbers" intro={<p>{rows.length === 1 ? "1 week matches" : `${rows.length} weeks match`} the filters above.</p>}>
+        <details className="numbers">
+          <summary>Show the table</summary>
+          <Table caption="Table S1, one row per counted week">
             <thead>
               <tr>
-                <th scope="col">Series</th>
+                <th scope="col">Week of</th>
                 <th scope="col" className="num">
-                  Pearson r
+                  Leaves with spots, %
                 </th>
-                <th scope="col">Direction</th>
+                <th scope="col" className="num">
+                  Severity, %
+                </th>
+                {READINGS.map((r) => (
+                  <th key={r.key} scope="col" className="num">
+                    {r.label}, {r.unit.trim()}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {Object.entries(weekly.pearson_with_incidence).map(([key, value]) => (
-                <tr key={key}>
-                  <th scope="row" className="cell-strong">
-                    {CORRELATION_LABEL[key] ?? key}
-                  </th>
-                  <td className="num">{fixed(value, 3)}</td>
-                  <td>{value > 0 ? "rises with incidence" : "falls as incidence rises"}</td>
+              {rows.map((row) => (
+                <tr key={row.date}>
+                  <th scope="row">{day(row.date, { month: "short", year: "numeric" })}</th>
+                  <td className="num">{fixed(row.incidence, 2)}</td>
+                  <td className="num">{fixed(row.severity, 2)}</td>
+                  {READINGS.map((r) => (
+                    <td key={r.key} className="num">
+                      {fixed(row[r.key], r.key === "rainfall" ? 1 : 2)}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
-        <Notice title="Read these as exploratory">
-          <p>{weekly.correlation_note}</p>
-          <p>
-            Severity is measured on the same leaves as incidence, so its r of{" "}
-            {fixed(weekly.pearson_with_incidence.severity, 3)} is a consistency check, not a finding.
-          </p>
-        </Notice>
-      </Panel>
+          </Table>
+        </details>
+      </Section>
     </>
   );
 }
 
-function pick(rows: WeekRow[], year: number, week: number, key: keyof WeekRow): number | null {
-  const row = rows.find((r) => r.year === year && r.week === week);
-  return row ? (row[key] as number) : null;
+type Point = Partial<WeekRow> & { id: string };
+
+/** Weather over disease, one column per week. Rain hangs from the sky; everything else is a line. */
+function Record({ rows, reading }: { rows: WeekRow[]; reading: Reading }) {
+  const years = [...new Set(rows.map((r) => r.year))];
+  const seasons = years.map((year) => rows.filter((r) => r.year === year));
+  const points: Point[] = seasons.flatMap((season, i) => [
+    ...(i ? [{ id: "between seasons" }] : []),
+    ...season.map((row) => ({ ...row, id: row.date })),
+  ]);
+  const rain = reading.key === "rainfall";
+  const ticks = rain ? reading.ticks.slice(0, -1) : reading.ticks;
+  const narrow = useNarrow();
+  const shared = { data: points, syncId: "record" } as const;
+  const sides = { left: 0, right: 0 };
+  const months = monthTicks(points.map((p) => p.date ?? ""));
+
+  return (
+    <section className="record" aria-label="The season record">
+      <div className="wrap">
+        <div className="record__weather">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart {...shared} margin={{ ...sides, top: rain ? 0 : 20, bottom: 6 }} barCategoryGap="16%">
+              <CartesianGrid stroke={COLOR.grid} vertical={false} />
+              <XAxis dataKey="id" scale="band" hide />
+              <YAxis
+                {...AXIS}
+                width={52}
+                reversed={rain}
+                ticks={ticks}
+                domain={[ticks[0], rain ? 700 : ticks[ticks.length - 1]]}
+                tickFormatter={(value: number) => (rain && value === 0 ? "" : String(value))}
+              />
+              <Tooltip cursor={{ fill: COLOR.grid, stroke: COLOR.grid, fillOpacity: 0.5 }} content={() => null} />
+              {rain ? (
+                <Bar dataKey="rainfall" fill={COLOR.weather} isAnimationActive={false} />
+              ) : (
+                <Line
+                  dataKey={reading.key}
+                  stroke={COLOR.weather}
+                  strokeWidth={3}
+                  dot={{ r: 4, fill: COLOR.weather, strokeWidth: 0 }}
+                  isAnimationActive={false}
+                />
+              )}
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+
+        <ul className="keys record__keys">
+          <li>
+            <span className="key key--bar" style={{ color: COLOR.weather }} aria-hidden="true" />
+            {reading.axis}
+          </li>
+          <li>
+            <span className="key key--bar" style={{ color: COLOR.disease }} aria-hidden="true" />
+            Leaves with spots, %
+          </li>
+          <li>
+            <span className="key key--dash" style={{ color: "var(--color-ink)" }} aria-hidden="true" />
+            Average of the weeks shown
+          </li>
+        </ul>
+
+        <div className="record__disease">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart {...shared} margin={{ ...sides, top: 8, bottom: 0 }} barCategoryGap="16%">
+              <CartesianGrid stroke={COLOR.grid} vertical={false} />
+              <XAxis {...AXIS} dataKey="id" ticks={months} tickFormatter={(id: string) => (narrow ? monthOf(id).charAt(0) : monthOf(id))} interval={0} />
+              <YAxis {...AXIS} width={52} domain={[0, 40]} ticks={[0, 10, 20, 30, 40]} />
+              <Tooltip
+                cursor={{ fill: COLOR.grid, fillOpacity: 0.5 }}
+                content={<WeekTip reading={reading} />}
+                wrapperStyle={{ zIndex: 5 }}
+              />
+              <Bar dataKey="incidence" fill={COLOR.disease} isAnimationActive={false} />
+              {seasons.map((season) => (
+                <ReferenceLine
+                  key={season[0].year}
+                  segment={[
+                    { x: season[0].date, y: average(season) },
+                    { x: season[season.length - 1].date, y: average(season) },
+                  ]}
+                  stroke="var(--color-ink)"
+                  strokeDasharray="6 5"
+                  strokeWidth={2}
+                />
+              ))}
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="record__years" style={{ gridTemplateColumns: seasons.map((s, i) => `${s.length + (i < seasons.length - 1 ? 1 : 0)}fr`).join(" ") }}>
+          {seasons.map((season) => (
+            <p key={season[0].year}>
+              <b>{season[0].year}</b>
+              <span>averaging {fixed(average(season), 1)}%</span>
+            </p>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
 
-function clamp(value: number, min: number, max: number) {
-  if (!Number.isFinite(value)) return min;
-  return Math.min(max, Math.max(min, value));
+function average(rows: WeekRow[]) {
+  return rows.reduce((total, row) => total + row.incidence, 0) / rows.length;
+}
+
+function Seasons({ years }: { years: Record<string, YearSummary> }) {
+  const before = years["2018"];
+  const after = years["2019"];
+  const lines = [
+    { label: "Leaves with spots, average week", tone: "disease", a: fixed(before.incidence_mean, 1), b: fixed(after.incidence_mean, 1), unit: "%" },
+    { label: "Leaves with spots, worst week", tone: "disease", a: fixed(before.incidence_peak, 1), b: fixed(after.incidence_peak, 1), unit: "%" },
+    { label: "Rain over the season", tone: "weather", a: thousands(before.rainfall_total), b: thousands(after.rainfall_total), unit: "mm" },
+  ];
+  return (
+    <table className="seasons">
+      <caption>The two seasons side by side, {before.n} weeks each</caption>
+      <thead>
+        <tr>
+          <td />
+          <th scope="col">2018</th>
+          <th scope="col">2019</th>
+        </tr>
+      </thead>
+      <tbody>
+        {lines.map((line) => (
+          <tr key={line.label} data-tone={line.tone}>
+            <th scope="row">{line.label}</th>
+            <td>
+              {line.a}
+              <span>{line.unit}</span>
+            </td>
+            <td>
+              {line.b}
+              <span>{line.unit}</span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function thousands(value: number) {
+  return Math.round(value).toLocaleString("en-GB");
+}
+
+function Together({
+  rows,
+  reading,
+  all,
+  total,
+  children,
+}: {
+  rows: WeekRow[];
+  reading: Reading;
+  all: Record<string, number>;
+  total: number;
+  children: ReactNode;
+}) {
+  const r = pearson(
+    rows.map((row) => row[reading.key]),
+    rows.map((row) => row.incidence),
+  );
+  return (
+    <div className="together">
+      <figure className="figure">
+        {children}
+        <SeasonKeys />
+        <WeekScatter rows={rows} reading={reading} />
+      </figure>
+      <div className="stack">
+        <div>
+          <p className="together__r">{r === null ? "Too few weeks" : signed(r, 2)}</p>
+          <p>
+            {r === null
+              ? "Widen the filters to at least three weeks to see a correlation."
+              : `is the correlation between ${reading.label.toLowerCase()} and leaf spot over the ${rows.length} weeks shown. One would be a perfect climb, zero no link at all.`}
+          </p>
+        </div>
+        <h3>Every reading, all {total} weeks</h3>
+        <SignedBars
+          label="Correlation of each weather reading with leaf spot, all weeks"
+          max={1}
+          tone="weather"
+          rows={READINGS.map((item) => ({
+            name: item.label,
+            value: all[item.key],
+            text: signed(all[item.key], 3),
+            current: item.key === reading.key,
+          })).sort((x, y) => (y.value ?? 0) - (x.value ?? 0))}
+        />
+        <p className="aside">
+          Treat these as hints. Neighbouring weeks resemble each other, so {total} weeks hold less evidence than they seem to.
+          Severity also tracks leaf spot ({signed(all.severity, 3)}), but it is read off the same leaves, so that only
+          checks the record against itself.
+        </p>
+      </div>
+    </div>
+  );
 }

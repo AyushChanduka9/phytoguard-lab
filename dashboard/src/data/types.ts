@@ -16,6 +16,7 @@ export type Status = {
   question: string;
   completion: Completion[];
   gate_outcomes: GateOutcome[];
+  would_change_decision: string[];
   gate_date: string;
   status_date: string;
   publication_scoring_refused: boolean;
@@ -168,6 +169,21 @@ export type TransportRow = {
   source: string;
 };
 
+export type Tracer = {
+  source_file: string;
+  release: { lat: number; lon: number; time: string };
+  /** Latitude and longitude of each station. */
+  stations: [number, number][];
+  times: {
+    hours: number;
+    time: string;
+    /** Station index and the concentration the file records there. */
+    samples: [number, number][];
+    /** Kilometres east and north of the release, or null when too few stations found gas. */
+    centre_km: [number, number] | null;
+  }[];
+};
+
 export type Transport = {
   dataset: string;
   biological_validity: string;
@@ -197,6 +213,8 @@ export type Transport = {
     puff_fac2: number | null;
     puff_corr_positive: boolean;
   }[];
+  puff_fit: { bearing_deg: number; speed_kmh: number; crosswind_growth: number };
+  tracer: Tracer;
   meteo: {
     mean_era5_bearing_holdout_deg: number;
     mean_era5_speed_holdout_kmh: number;
