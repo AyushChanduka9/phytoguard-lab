@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<Props, State> {
     // Browsers word it differently, but code that never arrived always names a "module".
     const neverArrived = /module/i.test(error.message);
     return (
-      <section className="wrap broken">
+      <section className="broken">
         <h1>This page didn&rsquo;t load</h1>
         {neverArrived ? (
           <p>Its files never arrived. Check that the server is still running.</p>

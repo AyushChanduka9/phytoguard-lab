@@ -46,7 +46,7 @@ export function useRoute() {
 
   useEffect(() => {
     const label = PAGES.find((p) => p.id === page)?.label;
-    document.title = label ? `${label}, PhytoGuard` : "PhytoGuard: can we see leaf disease coming?";
+    document.title = label ? `${label}, PhytoGuard` : "PhytoGuard: rain this week, leaf spot next week?";
     // A new page starts at its own heading, not at the last page's scroll position.
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [page]);

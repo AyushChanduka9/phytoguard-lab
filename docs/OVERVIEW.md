@@ -13,6 +13,8 @@ npm run dev --prefix dashboard
 
 Then open <http://localhost:5173>. Opening `index.html` as a file won't work, because the site needs its server.
 
+It is designed for a laptop or a projector, from about 1000 pixels wide. A phone gets the laptop page, zoomed out.
+
 The data is already exported. Run these only after the data or a model changes:
 
 ```text
@@ -34,10 +36,10 @@ python dashboard/scripts/export_data.py
 | Build | Vite 8 | Quick dev server, and a static folder at the end |
 | Pages | React 19, TypeScript 7 | The types keep the pages honest about the shape of the data |
 | Charts | Recharts 3 | Bars, lines and scatter plots with tooltips |
-| Leaves | three.js | A hundred lit, moving leaves is too much for SVG. Only the two pages that draw them load it |
+| Leaves | three.js | A hundred moving leaves is too much for SVG. Only the two pages that draw them load it |
 | Data | One JSON file, bundled into the site | No API, database or network at run time |
 | Routing | `src/lib/router.ts`, 68 lines | Pages and filters live in the link, so a link reopens the same view |
-| Styling | Plain CSS, with every colour, size and space named in `src/tokens.css` | No framework to learn |
+| Styling | Plain CSS, with the colours, fonts and type sizes named in `src/tokens.css` | No framework to learn |
 
 ## How the parts fit
 
@@ -56,7 +58,11 @@ research/ (json and md) ──────┘                                   
 
 `export_data.py` is the only Python the site adds. It imports the repo's own loaders and models and runs them again, so the scores come from the same code as `python -m src.disease.train_baselines --coffee-s1`. It writes one file, inside `dashboard/`, and uses no network.
 
-**The leaves are a chart.** There are always a hundred, and as many have spots as the nursery counted in every hundred that week. How many is data. Which ones is drawn at random. A browser without 3D graphics gets flat leaves with the same counts, and the scene keeps still for anyone who has asked their computer for less motion.
+**The look is an engraved plate.** Leaves, coastlines and rain are drawn in ruled lines, in one green ink. Colour is kept for data: rust is disease, blue is weather, and plum is the tracer gas. The leaf lines are drawn by a small shader in `src/scene/leafShader.ts`, and the rest is SVG and CSS.
+
+**The leaves are a chart.** On the landing page and on Try it there are always a hundred, and as many have spots as the nursery counted in every hundred that week. How many is data. Which ones is drawn at random. A browser without 3D graphics gets flat leaves with the same counts, and the scene keeps still for anyone who has asked their computer for less motion.
+
+**The drawing game is scored like the models.** The landing page asks the visitor to draw 2019 from 2018's counts and 2019's rain. Their score is the mean absolute error over the same 21 weeks the models were tested on, so it can sit in one list with theirs. It comes before the page shows the 2019 counts, and nothing drawn is saved or sent.
 
 ### One change, start to finish
 
@@ -73,7 +79,7 @@ No model is trained in the browser. It repeats the arithmetic of the linear regr
 
 | Page | What it shows | Where it comes from |
 | --- | --- | --- |
-| Landing | The question, two seasons of counts, how far off the models were, and the NO-GO | The same sources as the pages below |
+| Landing | The question, the worst week as a hundred leaves, 2019 to draw yourself, both seasons as rings, how far the wind model strayed, and the NO-GO | The same sources as the pages below |
 | Overview | The research question, the seven go or no-go decisions, both maps, and progress | `README.md`, `research/decisions/go_nogo.md`, `research/STATUS.md`, `data/catalog.csv` |
 | Disease and weather | 44 weekly counts against rain, temperature and humidity, with filters | `data/raw/coffee/table_s1.csv` |
 | Models | MAE, RMSE and R² on 2019, and predicted against counted | `src/disease/train_baselines.py`, `src/disease/metrics.py` |
@@ -86,13 +92,13 @@ No model is trained in the browser. It repeats the arithmetic of the linear regr
 - **Weak results are shown as weak.** Every R² on 2019 is negative, which is worse than writing down 2019's own average every week. Random forest has the lowest RMSE, 10.73 against 11.08 for repeating the 2018 average. On MAE nothing beats that average.
 - **It isn't a forecast.** There is no live weather and no risk level for a real place.
 - **No pesticide advice.** The farmer card prints what `recommendations.py` returns, and its chemical advice is always none.
-- **The gas release isn't evidence about disease.** CAPTEX tracked an inert gas over North America in 1983. The Transport page says so at the top.
+- **The gas release isn't evidence about disease.** CAPTEX tracked an inert gas over North America in 1983. The Transport page says so at the top, and the landing page says it beside the map.
 - **Brazil isn't India.** The eleven wheat sites are labelled as Brazil wherever they appear.
 
 ## What doesn't come from the repo
 
 - **Coastlines and lakes** are from Natural Earth (1:50m, public domain), trimmed into `src/data/outlines.json`. They only draw the maps. No political borders are drawn for India or Brazil.
-- **The typeface** is Commissioner (SIL Open Font License). It is bundled, so the site contacts no other server.
+- **The typefaces** are Besley for headings and Anek Latin for everything else, both under the SIL Open Font License. They are bundled, so the site contacts no other server.
 - **The centre of the gas** on the Transport map is worked out by the export: the average position of the stations that found gas, weighted by how much they found. It is left out for hours with fewer than three detections, or where the peak is under ten times the smallest reading in the file. Distances use the lab's own flat map.
 
 ## Known gaps
@@ -105,4 +111,4 @@ No model is trained in the browser. It repeats the arithmetic of the linear regr
 
 ## What wasn't changed
 
-Nothing under `src/`, `data/`, `research/`, `tests/` or `paper/`. The site lives in `dashboard/`. Outside it are only this file, `.claude/launch.json` and three lines of `.gitignore`.
+Nothing under `src/`, `data/`, `research/`, `tests/` or `paper/`. The site lives in `dashboard/`. Outside it are only this file and `.claude/launch.json`.

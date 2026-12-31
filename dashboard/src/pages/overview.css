@@ -1,194 +1,217 @@
-.gates {
-  border-block-end: 1px solid var(--color-rule-2);
-}
-
-.gates li {
+.question {
   display: grid;
-  gap: var(--space-2xs) var(--gap-columns);
-  padding-block: var(--space-lg);
-  border-block-start: 1px solid var(--color-rule-2);
+  grid-template-columns: 8.4fr 3.6fr;
+  gap: 4rem;
+  align-items: end;
+  padding: 3.5rem var(--gutter) 4rem;
 }
 
-.gates__call {
-  color: var(--color-leaf);
-  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
-  font-variation-settings: var(--flared);
-  font-weight: var(--weight-display);
-  letter-spacing: -0.02em;
-  line-height: 1;
+.question h1 {
+  font-size: 4.4rem;
 }
 
-.gates [data-call="NO-GO"] .gates__call {
-  color: var(--color-disease-ink);
-}
-
-.gates__why {
-  color: var(--color-ink-2);
-}
-
-.gates__why span {
-  color: var(--color-ink);
-  font-weight: var(--weight-strong);
-}
-
-.turn {
+.question > div {
   display: grid;
-  gap: var(--space-md) var(--gap-columns);
-  margin-block: var(--space-2xl) var(--space-lg);
+  gap: 0.9rem;
 }
 
-.turn ol {
-  counter-reset: turn;
+.question > div > p:first-child {
+  font-size: var(--size-lede);
+  line-height: 1.35;
 }
 
-.turn li {
+/* --- two verdicts, facing each other ------------------------------------------- */
+
+.rulings {
   display: grid;
-  grid-template-columns: 1.8em minmax(0, 62ch);
-  padding-block: var(--space-xs);
-  counter-increment: turn;
+  grid-template-columns: 1fr 1fr;
 }
 
-.turn li::before {
-  color: var(--color-leaf);
-  content: counter(turn);
-  font-weight: var(--weight-strong);
+.rulings__side {
+  padding: 2.5rem var(--gutter) 3.5rem;
+  background: var(--tint);
 }
 
-@media (min-width: 900px) {
-  .gates li {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 6fr);
-    align-items: baseline;
-  }
-
-  .turn {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 11fr);
-  }
+.rulings__side[data-call="NO-GO"] {
+  background: var(--deep);
+  --ink: #edf6e4;
+  --ink-soft: #b9d5b0;
+  --rule: #3b7450;
+  color: var(--ink);
 }
 
-/* --- maps ------------------------------------------------------------------------ */
+.rulings__side h2 {
+  color: var(--green);
+  font-size: 9.5rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.rulings__side[data-call="NO-GO"] h2 {
+  color: var(--halo);
+}
+
+.rulings__side ul {
+  margin-top: 1.5rem;
+}
+
+.rulings__side li {
+  display: grid;
+  gap: 0.3rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.rulings__side li p {
+  color: var(--ink-soft);
+}
+
+.rulings__turn {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 3px double var(--ink);
+}
+
+.changes {
+  margin-top: 0.75rem;
+  padding-left: 1.3em;
+  list-style: decimal;
+}
+
+.changes li {
+  display: list-item;
+  padding-block: 0.25rem;
+  border: 0;
+}
+
+.rulings .source {
+  grid-column: 1 / -1;
+  margin-block: 1.25rem;
+  padding-inline: var(--gutter);
+  max-width: none;
+}
+
+/* --- the atlas -------------------------------------------------------------------- */
+
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.92fr);
+  gap: 2.5rem;
+}
+
+.atlas th,
+.atlas td {
+  padding-block: 0.3rem 0.25rem;
+  font-size: 1rem;
+}
 
 .sites {
-  align-content: start;
+  gap: 0.6rem;
+}
+
+.sites .map {
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+  margin-block: 0.4rem;
+  width: calc(100% - 4px);
 }
 
 .sites__water {
-  fill: var(--color-ink-3);
-  font-size: 58px;
+  font-size: 84px;
+  font-style: normal;
   text-anchor: middle;
 }
 
-.sites__dot {
-  fill: var(--color-ink-3);
-  fill-opacity: 0.75;
-  stroke: var(--color-paper);
-  stroke-width: 2px;
-  transition: fill-opacity var(--dur-micro) var(--ease-out);
-  vector-effect: non-scaling-stroke;
-}
-
-.sites[data-kind="study"] .sites__dot {
-  fill: var(--color-disease);
-  fill-opacity: 1;
-}
-
-.sites__dot[data-active="true"] {
-  fill-opacity: 1;
-  stroke: var(--color-ink);
-  stroke-width: 3px;
+.sites__water,
+.sites__name,
+.sites__scale text {
+  stroke-width: 22px;
 }
 
 .sites__name {
-  fill: var(--color-ink);
-  font-size: 58px;
+  fill: var(--ink);
+  font-size: 96px;
+  font-weight: 650;
   paint-order: stroke;
   pointer-events: none;
-  stroke: var(--color-land);
-  stroke-linejoin: round;
-  stroke-width: 16px;
+  stroke: var(--paper);
+}
+
+.sites__name[data-minor="true"] {
+  font-size: 78px;
+  font-weight: 450;
 }
 
 .sites__name[data-active="true"] {
-  font-weight: var(--weight-strong);
+  font-weight: 750;
+}
+
+.sites__mark .spot__ring,
+.sites__mark .spot__body {
+  stroke-width: 3;
+}
+
+.sites__mark > circle {
+  fill: color-mix(in srgb, var(--green) 32%, transparent);
+  stroke: var(--green);
+  stroke-width: 7;
+}
+
+.sites__mark[data-active="true"] > circle {
+  fill: var(--halo);
 }
 
 .sites__scale path {
   fill: none;
-  stroke: var(--color-ink-2);
-  stroke-width: 1.5px;
-  vector-effect: non-scaling-stroke;
+  stroke: var(--ink);
+  stroke-width: 7;
 }
 
 .sites__scale text {
-  fill: var(--color-ink-2);
-  font-size: 58px;
+  fill: var(--ink);
+  font-size: 78px;
   text-anchor: middle;
 }
 
-.section .columns + .tablewrap {
-  max-width: 860px;
-  margin-block-start: var(--space-2xl);
-}
-
-.section .tablewrap + .source {
-  margin-block-start: var(--space-md);
-}
-
-tr[data-active="true"] {
-  background: var(--color-leaf-soft);
-}
-
-@media (max-width: 899px) {
-  .sites__name,
-  .sites__water,
-  .sites__scale text {
-    font-size: 100px;
-  }
-
-  .sites__name[data-minor="true"]:not([data-active="true"]) {
-    display: none;
-  }
-}
-
-/* --- how close ----------------------------------------------------------------------- */
-
-.progress {
-  display: grid;
-  gap: var(--space-xl);
-  margin-block-end: var(--space-lg);
-}
+/* --- progress, ruled like a gauge ----------------------------------------------------- */
 
 .progress li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-xs) var(--space-lg);
-  align-items: end;
+  grid-template-columns: 24rem minmax(0, 1fr) 4.5rem 24rem;
+  gap: 1.75rem;
+  align-items: center;
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--rule);
 }
 
-.progress__value {
-  font-size: var(--text-figure);
-  font-variation-settings: var(--flared);
-  font-weight: var(--weight-display);
-  letter-spacing: -0.03em;
-  line-height: 1;
+.progress h3 {
+  font-size: 1.25rem;
 }
 
 .progress__bar {
-  grid-column: 1 / -1;
-  overflow: hidden;
-  height: 14px;
-  border-radius: 7px;
-  background: var(--color-paper-3);
+  height: 1.7rem;
+  border-bottom: 1px solid var(--ink);
 }
 
-.progress__bar span {
+.progress__bar > span {
   display: block;
   height: 100%;
-  background: var(--color-leaf);
-  transform-origin: left;
+  background: repeating-linear-gradient(90deg, var(--green) 0 2px, transparent 2px 6px);
+  border-right: 4px solid var(--green);
 }
 
-.progress__why {
-  grid-column: 1 / -1;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
+.progress b {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  letter-spacing: -0.04em;
+  text-align: right;
+}
+
+.progress p {
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.3;
 }

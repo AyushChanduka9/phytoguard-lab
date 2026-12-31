@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { Inks } from "./components/Inks";
 import { NextPage, SiteFooter, SiteHeader, SkipLink } from "./components/Site";
 import payload from "./data/phytoguard.json";
 import type { Payload } from "./data/types";
@@ -22,12 +23,13 @@ export default function App() {
   return (
     <>
       <SkipLink />
+      <Inks />
       <SiteHeader page={page} />
       <main id="main" tabIndex={-1}>
         <ErrorBoundary key={page}>
           <Suspense
             fallback={
-              <p className="wrap loading" role="status">
+              <p className="loading" role="status">
                 Loading the page
               </p>
             }

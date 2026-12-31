@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import type { MouseEvent } from "react";
 import type { Meta } from "../data/types";
 import { day } from "../lib/format";
@@ -20,44 +19,19 @@ export function SkipLink() {
 }
 
 export function SiteHeader({ page }: { page: PageId }) {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [open]);
-
   return (
-    <header className={page === HOME ? "site-header site-header--over" : "site-header"} data-open={open}>
-      <div className="wrap site-header__bar">
-        <a className="wordmark" href={hrefFor(HOME)} aria-current={page === HOME ? "page" : undefined}>
-          <LeafMark />
-          PhytoGuard
-        </a>
-        <button
-          type="button"
-          className="menu"
-          aria-expanded={open}
-          aria-controls="site-nav"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
-        <nav className="site-nav" id="site-nav" aria-label="Pages">
-          {PAGES.map((item) => (
-            <a
-              key={item.id}
-              href={hrefFor(item.id)}
-              aria-current={item.id === page ? "page" : undefined}
-              onClick={() => setOpen(false)}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      </div>
+    <header className={page === HOME ? "site-header site-header--over on-deep" : "site-header"}>
+      <a className="wordmark" href={hrefFor(HOME)} aria-current={page === HOME ? "page" : undefined}>
+        <LeafMark />
+        PhytoGuard
+      </a>
+      <nav className="site-nav" aria-label="Pages">
+        {PAGES.map((item) => (
+          <a key={item.id} href={hrefFor(item.id)} aria-current={item.id === page ? "page" : undefined}>
+            {item.label}
+          </a>
+        ))}
+      </nav>
     </header>
   );
 }
@@ -68,9 +42,8 @@ export function NextPage({ page }: { page: PageId }) {
   const next = PAGES[(at + 1) % PAGES.length];
   return (
     <nav className="next" aria-label="Next page">
-      <a className="wrap" href={hrefFor(next.id)}>
-        <span>Next page</span>
-        <b>{next.label}</b>
+      <a href={hrefFor(next.id)}>
+        Next: <b>{next.label}</b>
       </a>
     </nav>
   );
@@ -106,9 +79,11 @@ const SOURCES = [
 export function SiteFooter({ meta }: { meta: Meta }) {
   return (
     <footer className="site-footer on-deep">
-      <div className="wrap">
+      <div>
         <div className="site-footer__top">
-          <p className="site-footer__line">A student research lab. It doesn&rsquo;t forecast disease for any real farm.</p>
+          <p className="site-footer__line">
+            A student research lab. It doesn&rsquo;t forecast disease for any real farm.
+          </p>
           <dl className="sources">
             {SOURCES.map((source) => (
               <div key={source.name}>

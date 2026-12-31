@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/commissioner/flar.css";
+import "@fontsource-variable/anek-latin/standard.css";
+import "@fontsource-variable/besley/index.css";
 import "./tokens.css";
 import "./base.css";
 import "./site.css";

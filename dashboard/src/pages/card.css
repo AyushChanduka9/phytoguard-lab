@@ -1,203 +1,180 @@
-/* Hallmark · v2.0.0 · theme: custom · stamp, critique and tokens are in src/tokens.css */
 .advice {
   display: grid;
-  gap: var(--space-2xl) var(--gap-columns);
-}
-
-.advice > * {
-  min-width: 0;
+  grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr);
+  gap: 5rem;
+  align-items: center;
+  min-height: calc(100vh - 3.5rem);
+  padding: 2.5rem var(--gutter) 3.5rem;
 }
 
 .advice__text {
   display: grid;
-  gap: var(--space-lg);
-  align-content: start;
+  gap: 1.5rem;
 }
 
 .advice__lede {
-  max-width: 40ch;
-  font-size: var(--text-lg);
-  line-height: 1.45;
-}
-
-@media (min-width: 1000px) {
-  .advice {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
-    align-items: center;
-  }
-}
-
-/* --- the ladder of evidence ----------------------------------------------------- */
-
-.ladder {
-  display: grid;
-  gap: var(--space-xs);
-  max-width: 520px;
+  font-size: var(--size-lede);
+  line-height: 1.35;
 }
 
 .ladder label {
   position: relative;
+  display: block;
+  border-top: 1px solid var(--rule);
   cursor: pointer;
+}
+
+.ladder label:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.ladder .field__label {
+  padding-bottom: 0.5rem;
 }
 
 .ladder input {
   position: absolute;
   inset: 0;
-  margin: 0;
   opacity: 0;
   cursor: pointer;
 }
 
 .ladder__rung {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: var(--space-md);
+  grid-template-columns: 3.25rem 1fr;
   align-items: center;
-  min-height: 72px;
-  padding: var(--space-xs) var(--space-md);
-  border: 2px solid transparent;
-  border-radius: var(--radius);
-  background: var(--color-paper);
-  transition: background-color var(--dur-micro) var(--ease-out);
-}
-
-.ladder__rung b,
-.ladder__rung b + span {
-  display: block;
-}
-
-.ladder__rung b + span {
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  line-height: 1.4;
+  padding: 0.6rem 0;
 }
 
 .ladder__step {
-  color: var(--color-ink-3);
-  font-size: var(--text-figure);
-  font-variation-settings: var(--flared);
-  font-weight: var(--weight-display);
+  color: color-mix(in srgb, var(--ink-soft) 68%, var(--paper));
+  font-family: var(--display);
+  font-size: 3rem;
+  font-weight: 760;
+  letter-spacing: -0.04em;
   line-height: 1;
-  text-align: center;
 }
 
-.ladder label:hover .ladder__rung {
-  background: var(--color-leaf-soft);
+.ladder b,
+.ladder__rung span span {
+  display: block;
 }
 
-.ladder input:checked + .ladder__rung {
-  border-color: var(--color-leaf);
+.ladder b {
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.ladder__rung span span {
+  color: var(--ink-soft);
+}
+
+.ladder label:hover .ladder__step {
+  color: var(--ink-soft);
 }
 
 .ladder input:checked + .ladder__rung .ladder__step {
-  color: var(--color-leaf);
+  color: var(--rust);
 }
 
 .ladder input:focus-visible + .ladder__rung {
-  outline: 3px solid var(--color-focus);
+  outline: 3px solid var(--halo);
   outline-offset: 2px;
 }
 
-/* --- the card itself --------------------------------------------------------------- */
-
+/* Printed like a certificate: a ruled border, and lines you could write on. */
 .slip {
+  position: relative;
   display: grid;
-  gap: var(--space-lg);
-  padding: clamp(24px, 3.4vw, 48px);
-  border-block-start: 12px solid var(--color-leaf);
-  border-radius: var(--radius);
-  background: var(--color-paper);
-  box-shadow: var(--shadow-card);
+  gap: 1.1rem;
+  padding: 3.4rem 3.5rem 3rem;
+  background: var(--tint);
+  outline: 2px solid var(--plate-ink);
+}
+
+.slip::before {
+  content: "";
+  position: absolute;
+  inset: 0.55rem;
+  border: 0.8rem solid;
+  border-image: repeating-linear-gradient(45deg, var(--plate-ink) 0 1.5px, transparent 1.5px 5px) 14;
+  outline: 1px solid var(--plate-ink);
+  outline-offset: -0.95rem;
+  pointer-events: none;
 }
 
 .slip__brand {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
-  font-weight: var(--weight-strong);
+  gap: 0.6rem;
+  max-width: none;
+  font-weight: 600;
+}
+
+.slip__brand span {
+  margin-left: auto;
+  font-weight: 420;
 }
 
 .slip h2 {
-  min-height: 3.6em;
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
-  line-height: 1.2;
-}
-
-.slip h3 {
-  font-size: var(--text-md);
+  font-size: 2.6rem;
+  line-height: 1.04;
 }
 
 .slip ol {
-  counter-reset: action;
+  counter-reset: step;
 }
 
-.slip li {
+.slip ol li {
   display: grid;
-  grid-template-columns: 2em minmax(0, 1fr);
-  padding-block: var(--space-sm);
-  border-block-start: 1px solid var(--color-rule);
-  counter-increment: action;
+  grid-template-columns: 1.75rem 1fr;
+  padding-block: 0.5rem 0.4rem;
+  border-bottom: 1px solid var(--plate-ink);
+  counter-increment: step;
 }
 
-.slip li::before {
-  color: var(--color-leaf);
-  content: counter(action);
-  font-weight: var(--weight-strong);
+.slip ol li::before {
+  content: counter(step);
+  font-weight: 700;
 }
 
 .slip dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
-  gap: var(--space-md);
-  padding-block-start: var(--space-md);
-  border-block-start: 2px solid var(--color-ink);
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
 }
 
 .slip dt {
-  color: var(--color-ink-3);
-  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  font-size: var(--size-label);
 }
 
 .slip dd {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-strong);
+  font-weight: 600;
+}
+
+.refusal {
+  font-size: var(--size-lede);
   line-height: 1.35;
 }
 
-/* --- the rest ------------------------------------------------------------------------- */
-
-.refusal {
-  font-size: var(--text-lg);
-}
-
-.policy {
+.policy > div {
   display: grid;
-  gap: var(--space-lg) var(--gap-columns);
-}
-
-.policy div {
-  padding-block-start: var(--space-md);
-  border-block-start: 2px solid var(--color-ink);
+  grid-template-columns: 16rem 1fr;
+  gap: 1.5rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--rule);
 }
 
 .policy dt {
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
+  color: var(--ink-soft);
 }
 
 .policy dd {
-  font-size: var(--text-h3);
-  font-variation-settings: var(--flared);
-  font-weight: var(--weight-display);
-  line-height: 1.25;
+  font-size: 1.25rem;
+  font-weight: 550;
 }
 
 .policy__more {
-  margin-block: var(--space-lg) var(--space-md);
-}
-
-@media (min-width: 800px) {
-  .policy {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  margin-top: 1rem;
 }

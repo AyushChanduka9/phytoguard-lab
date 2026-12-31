@@ -21,29 +21,27 @@ export default function FarmerCard({ data, params, setParams }: { data: Payload 
 
   return (
     <>
-      <header className="pagehead">
-        <div className="wrap advice">
-          <div className="advice__text">
-            <h1>What a grower would be told</h1>
-            <p className="advice__lede">
-              The words depend on how good the evidence is. Today the lab can only reach level{" "}
-              {levels.indexOf(product.default_level) + 1}.
-            </p>
-            <Ladder levels={levels} value={level} onChange={(next) => setParams({ level: next })} />
-          </div>
-          <Slip card={card} />
+      <header className="advice">
+        <div className="advice__text">
+          <h1>What a grower would be told</h1>
+          <p className="advice__lede">
+            The words depend on how good the evidence is. Today the lab can only reach level{" "}
+            {levels.indexOf(product.default_level) + 1}.
+          </p>
+          <Ladder levels={levels} value={level} onChange={(next) => setParams({ level: next })} />
         </div>
+        <Slip card={card} level={levels.indexOf(level) + 1} />
       </header>
 
       <Section tone="deep" title="No spray advice, at any level">
-        <div className="columns refusal">
+        <div className="halves refusal">
           <p>
-            Every card carries an empty <code>chemical_advice</code> field, and <code>tests/test_recommendations.py</code> fails
-            if anyone fills it in.
+            Every card carries an empty <code>chemical_advice</code> field, and{" "}
+            <code>tests/test_recommendations.py</code> fails if anyone fills it in.
           </p>
           <p>
-            A model&rsquo;s probability isn&rsquo;t a diagnosis. Chemical control follows the local Coffee Board, SAU or ICAR
-            advisory, after a person has identified the disease in the field.
+            A model&rsquo;s probability isn&rsquo;t a diagnosis. Chemical control follows the local Coffee Board, SAU or
+            ICAR advisory, after a person has identified the disease in the field.
           </p>
         </div>
       </Section>
@@ -52,8 +50,8 @@ export default function FarmerCard({ data, params, setParams }: { data: Payload 
         title="Why weather and wind stay on separate cards"
         intro={
           <p>
-            Joining them takes a known source, a pathogen, a place it reached and times that match. The repo has none of those
-            together, so the policy says no.
+            Joining them takes a known source, a pathogen, a place it reached and times that match. The repo has none of
+            those together, so the policy says no.
           </p>
         }
       >
@@ -130,12 +128,13 @@ function Ladder({ levels, value, onChange }: { levels: string[]; value: string; 
   );
 }
 
-function Slip({ card }: { card: Card }) {
+function Slip({ card, level }: { card: Card; level: number }) {
   return (
     <article className="slip" aria-live="polite">
       <p className="slip__brand">
-        <LeafMark size={24} />
-        Advice card
+        <LeafMark />
+        PhytoGuard advice card
+        <span>Evidence level {level} of 3</span>
       </p>
       <h2>{card.message}</h2>
       <h3>Do this week</h3>

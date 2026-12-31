@@ -1,4 +1,14 @@
-import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { Choice } from "../components/Controls";
 import { PageHead, Section, Source, Table, Tip } from "../components/Page";
 import { SeasonMiss } from "../components/SeasonMiss";
@@ -19,14 +29,14 @@ export default function Models({ data, params, setParams }: { data: Payload } & 
 
   return (
     <>
-      <PageHead title="Four models, one season they never saw">
+      <PageHead title="Four models met a season they had never seen">
         <p>
           Each learned from {split.n_train} weeks of {split.train_season[0]}, then predicted {split.n_test} weeks of{" "}
           {split.test_season}, one week ahead.
         </p>
         <p className="aside">
-          Inputs: rain, lowest and highest temperature, evening and morning humidity. Target: the share of leaves with spots
-          the next week.
+          Inputs: rain, lowest and highest temperature, evening and morning humidity. Target: the share of leaves with
+          spots the next week.
         </p>
       </PageHead>
 
@@ -35,7 +45,8 @@ export default function Models({ data, params, setParams }: { data: Payload } & 
         title="Predicted against counted"
         intro={
           <p>
-            {chosen.label} came in under the count in {under} of {points.length} weeks. The shading is how far off it was.
+            {chosen.label} came in under the count in {under} of {points.length} weeks. The shading is how far off it
+            was.
           </p>
         }
       >
@@ -68,7 +79,11 @@ export default function Models({ data, params, setParams }: { data: Payload } & 
             <Key kind="line" color={COLOR.context} label="The other models" />
             <Key kind="dash" color={COLOR.axis} label="2018 average, and gradient boosting" />
           </ul>
-          <SeasonMiss data={data} chosen={chosen} others={scored.filter((m) => m.key !== chosen.key && m.key !== "hgb_standin")} />
+          <SeasonMiss
+            data={data}
+            chosen={chosen}
+            others={scored.filter((m) => m.key !== chosen.key && m.key !== "hgb_standin")}
+          />
         </figure>
       </Section>
 
@@ -76,12 +91,12 @@ export default function Models({ data, params, setParams }: { data: Payload } & 
         title="The scores are close, and all poor"
         intro={
           <p>
-            Errors are in percentage points, so lower is better. R&sup2; needs to be above zero to be of any use, and none of
-            these is.
+            Errors are in percentage points, so lower is better. R&sup2; needs to be above zero to be of any use, and
+            none of these is.
           </p>
         }
       >
-        <div className="columns columns--wide scores">
+        <div className="lead scores">
           <Table caption={`Scored on ${split.test_season}, ${split.n_test} weeks`} narrow>
             <thead>
               <tr>
@@ -117,16 +132,16 @@ export default function Models({ data, params, setParams }: { data: Payload } & 
           <div className="stack">
             <h3>How to read R&sup2;</h3>
             <p>
-              One is perfect. Zero is no better than writing down 2019&rsquo;s own average every week. Below zero is worse than
-              that.
+              One is perfect. Zero is no better than writing down 2019&rsquo;s own average every week. Below zero is
+              worse than that.
             </p>
             <p>
-              The first row isn&rsquo;t a model at all. It repeats 2018&rsquo;s average, and nothing that learned from the
-              weather clearly beats it.
+              The first row isn&rsquo;t a model at all. It repeats 2018&rsquo;s average, and nothing that learned from
+              the weather clearly beats it.
             </p>
             <p className="aside">
-              Gradient boosting scored exactly the same as that average. Its default settings want 20 weeks on each side of a
-              split, and it was given {split.n_train} in all, so it never split once.
+              Gradient boosting scored exactly the same as that average. Its default settings want 20 weeks on each side
+              of a split, and it was given {split.n_train} in all, so it never split once.
             </p>
           </div>
         </div>
@@ -175,11 +190,11 @@ function Outbreak({ data }: { data: Payload }) {
   return (
     <Section
       tone="tint"
-      title="The perfect score is an empty one"
+      title="A perfect score that means nothing"
       intro={
         <p>
-          A second model only had to say whether a week would reach {fixed(logistic.threshold, 0)}%, the middle of 2018. In
-          2019, {over} of {weeks.length} weeks did.
+          A second model only had to say whether a week would reach {fixed(logistic.threshold, 0)}%, the middle of 2018.
+          In 2019, {over} of {weeks.length} weeks did.
         </p>
       }
     >
@@ -207,7 +222,13 @@ function Outbreak({ data }: { data: Payload }) {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={weeks} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barCategoryGap="16%">
                 <CartesianGrid stroke={COLOR.grid} vertical={false} />
-                <XAxis {...AXIS} dataKey="date" ticks={monthTicks(weeks.map((w) => w.date))} tickFormatter={monthOf} interval={0} />
+                <XAxis
+                  {...AXIS}
+                  dataKey="date"
+                  ticks={monthTicks(weeks.map((w) => w.date))}
+                  tickFormatter={monthOf}
+                  interval={0}
+                />
                 <YAxis {...AXIS} width={44} domain={[0, 40]} unit="%" />
                 <Tooltip
                   cursor={{ fill: COLOR.grid, fillOpacity: 0.5 }}
@@ -218,7 +239,7 @@ function Outbreak({ data }: { data: Payload }) {
                     <Cell key={week.date} fill={week.counted >= logistic.threshold ? COLOR.disease : COLOR.context} />
                   ))}
                 </Bar>
-                <ReferenceLine y={logistic.threshold} stroke="var(--color-ink)" strokeWidth={2} strokeDasharray="6 5" />
+                <ReferenceLine y={logistic.threshold} stroke="var(--ink)" strokeWidth={2} strokeDasharray="6 5" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -235,7 +256,7 @@ function Trust({ data }: { data: Payload }) {
 
   return (
     <Section title="How far to trust these numbers">
-      <div className="columns">
+      <div className="halves">
         <div className="stack">
           <h3>The published paper scores better, on a different test</h3>
           <dl className="paper">
@@ -253,8 +274,8 @@ function Trust({ data }: { data: Payload }) {
             </div>
           </dl>
           <p>
-            Ranjini and others trained {paper.model} on weeks from the same series they tested it on. No year was held back
-            and no second nursery was used, so these scores can&rsquo;t be set beside the ones above.
+            Ranjini and others trained {paper.model} on weeks from the same series they tested it on. No year was held
+            back and no second nursery was used, so these scores can&rsquo;t be set beside the ones above.
           </p>
           <Source>
             <code>{paper.source}</code>
@@ -285,9 +306,9 @@ function Trust({ data }: { data: Payload }) {
           </Table>
           {drift ? (
             <p>
-              XGBoost was stored at RMSE {fixed(drift.recorded.rmse, 3)} and R&sup2; {fixed(drift.recorded.r2, 3)}. Version{" "}
-              {stored.xgboost_version} gives {fixed(drift.live.rmse, 3)} and {fixed(drift.live.r2, 3)}. The repo allows any
-              version from 2.0, and the conclusion is the same.
+              XGBoost was stored at RMSE {fixed(drift.recorded.rmse, 3)} and R&sup2; {fixed(drift.recorded.r2, 3)}.
+              Version {stored.xgboost_version} gives {fixed(drift.live.rmse, 3)} and {fixed(drift.live.r2, 3)}. The repo
+              allows any version from 2.0, and the conclusion is the same.
             </p>
           ) : null}
           <Source>
@@ -296,8 +317,8 @@ function Trust({ data }: { data: Payload }) {
         </div>
       </div>
       <p className="limits">
-        One nursery, two seasons, {data.weekly.rows.length} weeks. This isn&rsquo;t independent validation, it isn&rsquo;t ready
-        for a paper, and nothing here should run on a farm.
+        One nursery, two seasons, {data.weekly.rows.length} weeks. This isn&rsquo;t independent validation, it
+        isn&rsquo;t ready for a paper, and nothing here should run on a farm.
       </p>
     </Section>
   );

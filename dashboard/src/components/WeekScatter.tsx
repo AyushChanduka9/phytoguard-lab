@@ -7,7 +7,7 @@ import type { Reading } from "../lib/weather";
 /** One dot per counted week: a weather reading across, spotted leaves up. */
 export function WeekScatter({ rows, reading }: { rows: WeekRow[]; reading: Reading }) {
   return (
-    <div className="chart chart--square">
+    <div className="chart chart--tall">
       <ResponsiveContainer width="100%" height="100%">
         <ScatterChart margin={{ top: 12, right: 12, bottom: 28, left: 4 }}>
           <CartesianGrid stroke={COLOR.grid} />
@@ -17,7 +17,7 @@ export function WeekScatter({ rows, reading }: { rows: WeekRow[]; reading: Readi
             dataKey={reading.key}
             domain={[reading.ticks[0], reading.ticks[reading.ticks.length - 1]]}
             ticks={reading.ticks}
-            label={{ value: reading.axis, position: "insideBottom", offset: -18, fill: COLOR.axis, fontSize: 13 }}
+            label={{ value: reading.axis, position: "insideBottom", offset: -18, fill: COLOR.axis, fontSize: 15 }}
           />
           <YAxis {...AXIS} type="number" dataKey="incidence" domain={[0, 40]} width={44} unit="%" />
           <Tooltip cursor={false} content={<WeekTip reading={reading} />} />
@@ -26,7 +26,7 @@ export function WeekScatter({ rows, reading }: { rows: WeekRow[]; reading: Readi
               key={year}
               name={String(year)}
               data={rows.filter((row) => row.year === year)}
-              fill={year === 2019 ? COLOR.disease : "var(--color-paper)"}
+              fill={year === 2019 ? COLOR.disease : "var(--paper)"}
               stroke={COLOR.disease}
               strokeWidth={2}
               isAnimationActive={false}

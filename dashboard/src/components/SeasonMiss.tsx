@@ -1,4 +1,14 @@
-import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { ModelResult, Payload } from "../data/types";
 import { AXIS, COLOR, monthOf, monthTicks } from "../lib/chart";
 import { day } from "../lib/format";
@@ -31,12 +41,34 @@ export function SeasonMiss({ data, chosen, others }: { data: Payload; chosen: Mo
             cursor={{ stroke: COLOR.axis }}
             content={<Tip title={(label) => `Week of ${day(String(label))}`} unit="%" />}
           />
-          <Area dataKey="gap" name="Shortfall" stroke="none" fill={COLOR.disease} fillOpacity={0.2} isAnimationActive={false} />
+          <Area
+            dataKey="gap"
+            name="Shortfall"
+            stroke="none"
+            fill={COLOR.disease}
+            fillOpacity={0.2}
+            isAnimationActive={false}
+          />
           <ReferenceLine y={average} stroke={COLOR.axis} strokeDasharray="2 5" />
           {others.map((m) => (
-            <Line key={m.key} dataKey={m.key} name={m.label} stroke={COLOR.context} strokeWidth={1.5} dot={false} isAnimationActive={false} />
+            <Line
+              key={m.key}
+              dataKey={m.key}
+              name={m.label}
+              stroke={COLOR.context}
+              strokeWidth={2}
+              dot={false}
+              isAnimationActive={false}
+            />
           ))}
-          <Line dataKey="chosen" name={chosen.label} stroke={COLOR.model} strokeWidth={3} dot={false} isAnimationActive={false} />
+          <Line
+            dataKey="chosen"
+            name={chosen.label}
+            stroke={COLOR.model}
+            strokeWidth={3}
+            dot={false}
+            isAnimationActive={false}
+          />
           <Line
             dataKey="counted"
             name="Counted"

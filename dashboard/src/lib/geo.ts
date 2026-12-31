@@ -12,7 +12,11 @@ export type Plane = {
   height: number;
 };
 
-export function plane(box: { west: number; east: number; south: number; north: number }, kmPerLon: number, kmPerLat = 111): Plane {
+export function plane(
+  box: { west: number; east: number; south: number; north: number },
+  kmPerLon: number,
+  kmPerLat = 111,
+): Plane {
   return {
     west: box.west,
     north: box.north,

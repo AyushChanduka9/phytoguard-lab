@@ -1,115 +1,130 @@
-/** Thumbnails for the page list. Each one is drawn from the same data as the page it opens. */
+/** The figure beside the contents list. Each is drawn from the data of the page it stands for. */
 
 import type { ReactNode } from "react";
+import { Spot } from "../components/Inks";
 import type { Payload } from "../data/types";
 import { fixed } from "../lib/format";
 import { defaultValues, predictIncidence } from "../lib/predict";
+import type { PageId } from "../lib/router";
 
-const W = 260;
-const H = 72;
+const W = 600;
+const H = 440;
 
-function Frame({ children }: { children: ReactNode }) {
+export function Preview({ page, data }: { page: PageId; data: Payload }) {
+  const draw: Partial<Record<PageId, (data: Payload) => ReactNode>> = {
+    overview: decisions,
+    disease: weeks,
+    models: misses,
+    try: sliders,
+    transport: paths,
+    card: advice,
+  };
   return (
-    <svg className="preview" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      {children}
+    <svg className="preview" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" key={page}>
+      {draw[page]?.(data)}
     </svg>
   );
 }
 
-export function OverviewPreview({ data }: { data: Payload }) {
+function decisions({ status }: Payload) {
+  return status.gate_outcomes.map((gate, i) => {
+    const call = gate.decision.split(" (")[0];
+    return (
+      <g key={gate.track} transform={`translate(0 ${46 + i * 60})`}>
+        <text className={call === "GO" ? "preview__go" : "preview__no"}>{call}</text>
+        <text className="preview__track" x={196} y={-6}>
+          {gate.track}
+        </text>
+      </g>
+    );
+  });
+}
+
+function weeks({ weekly: { rows } }: Payload) {
+  const step = W / rows.length;
+  const most = Math.max(...rows.map((r) => r.rainfall));
+  return rows.map((row, i) => (
+    <g key={row.date} transform={`translate(${i * step} 0)`}>
+      <rect fill="url(#ink-rain)" width={step - 3} height={(row.rainfall / most) * 190} />
+      <rect className="preview__spot" y={H - row.incidence * 5.8} width={step - 3} height={row.incidence * 5.8} />
+    </g>
+  ));
+}
+
+function misses({ models: { points, models } }: Payload) {
+  const forest = models.find((m) => m.key === "random_forest")!;
+  const x = (i: number) => (i / (points.length - 1)) * (W - 24) + 12;
+  const y = (v: number) => H - 20 - (v / 36) * (H - 50);
   return (
-    <Frame>
-      {data.status.completion.map((slice, i) => (
-        <g key={slice.slice} transform={`translate(0 ${12 + i * 22})`}>
-          <rect className="p-track" width={W} height={8} rx={4} />
-          <rect className="p-leaf" width={(W * slice.percent) / 100} height={8} rx={4} />
+    <>
+      {points.map((p, i) => (
+        <path key={p.target_week} className="preview__miss" d={`M${x(i)} ${y(p.actual)}V${y(forest.predictions[i])}`} />
+      ))}
+      <path className="preview__line" d={`M${forest.predictions.map((v, i) => `${x(i)} ${y(v)}`).join("L")}`} />
+      {points.map((p, i) => (
+        <g key={p.target_week} transform={`translate(${x(i)} ${y(p.actual)})`}>
+          <Spot r={8} />
         </g>
       ))}
-    </Frame>
+    </>
   );
 }
 
-export function DiseasePreview({ data }: { data: Payload }) {
-  const { rows } = data.weekly;
-  const rain = Math.max(...rows.map((r) => r.rainfall));
-  const spots = Math.max(...rows.map((r) => r.incidence));
-  const step = W / rows.length;
-  /** One bar per week, from the top or bottom edge, drawn as a single path. */
-  const bars = (from: number, lengths: number[]) =>
-    lengths.map((length, i) => `M${(i * step).toFixed(1)} ${from}v${length.toFixed(1)}h${(step - 1.4).toFixed(1)}V${from}z`).join("");
-  return (
-    <Frame>
-      <path className="p-weather" d={bars(0, rows.map((r) => (r.rainfall / rain) * 32))} />
-      <path className="p-disease" d={bars(H, rows.map((r) => (r.incidence / spots) * -34))} />
-    </Frame>
-  );
-}
-
-export function ModelsPreview({ data }: { data: Payload }) {
-  const { points, models } = data.models;
-  const best = models.find((m) => m.key === "random_forest")!;
-  const line = (values: number[]) =>
-    values.map((v, i) => `${i ? "L" : "M"}${((i / (values.length - 1)) * (W - 6) + 3).toFixed(1)} ${(H - 4 - (v / 36) * (H - 8)).toFixed(1)}`).join("");
-  return (
-    <Frame>
-      <path className="p-line p-line--disease" d={line(points.map((p) => p.actual))} />
-      <path className="p-line" d={line(best.predictions)} />
-    </Frame>
-  );
-}
-
-export function TryPreview({ data }: { data: Payload }) {
-  const model = data.models.linear_model;
+function sliders({ models: { linear_model: model } }: Payload) {
   const values = defaultValues(model);
-  const result = predictIncidence(model, values);
   return (
-    <Frame>
-      {model.inputs.slice(0, 3).map((input, i) => {
-        const at = ((values[input.key] - input.min) / (input.max - input.min)) * 150;
+    <>
+      <text className="preview__figure" x={-6} y={150}>
+        {fixed(predictIncidence(model, values), 1)}%
+      </text>
+      {model.inputs.map((input, i) => {
+        const at = ((values[input.key] - input.min) / (input.max - input.min)) * W;
         return (
-          <g key={input.key} transform={`translate(0 ${14 + i * 22})`}>
-            <rect className="p-track" width={150} height={4} rx={2} />
-            <rect className="p-weather" width={at} height={4} rx={2} />
-            <circle className="p-weather" cx={Math.max(7, at)} cy={2} r={7} />
+          <g key={input.key} transform={`translate(0 ${222 + i * 46})`}>
+            <path className="preview__rule" d={`M0 0H${W}`} />
+            <circle className="preview__knob" cx={Math.max(12, at)} r={12} />
           </g>
         );
       })}
-      <text className="p-figure" x={W} y={50} textAnchor="end">
-        {fixed(result, 1)}%
-      </text>
-    </Frame>
+    </>
   );
 }
 
-export function TransportPreview({ data }: { data: Payload }) {
-  const { tracer, puff_fit: fit } = data.transport;
-  const centres = tracer.times.filter((t) => t.centre_km).map((t) => t.centre_km!);
+function paths({ transport: { tracer, puff_fit: fit } }: Payload) {
+  const found = tracer.times.filter((t) => t.centre_km);
   const angle = (fit.bearing_deg * Math.PI) / 180;
-  const reach = tracer.times.filter((t) => t.centre_km).at(-1)!.hours * fit.speed_kmh;
-  const north = Math.max(reach * Math.cos(angle), ...centres.map(([, n]) => n));
-  const scale = (H - 12) / north;
-  const last = reach * scale;
+  const reach = found.at(-1)!.hours * fit.speed_kmh;
+  const scale = (W - 60) / Math.max(reach * Math.sin(angle), ...found.map((t) => t.centre_km![0]));
+  const at = (east: number, north: number) => [24 + east * scale, H - 30 - north * scale] as const;
+  const end = at(reach * Math.sin(angle), reach * Math.cos(angle));
   return (
-    <Frame>
+    <>
+      <path className="preview__line preview__line--dash" d={`M${at(0, 0).join(" ")}L${end.join(" ")}`} />
+      <circle className="preview__puff" cx={end[0]} cy={end[1]} r={10} />
       <path
-        className="p-line p-line--dash"
-        d={`M6 ${H - 6}L${(6 + last * Math.sin(angle)).toFixed(1)} ${(H - 6 - last * Math.cos(angle)).toFixed(1)}`}
+        className="preview__gas"
+        d={`M${[at(0, 0), ...found.map((t) => at(...t.centre_km!))].map((p) => p.join(" ")).join("L")}`}
       />
-      <path className="p-line p-line--tracer" d={`M6 ${H - 6}${centres.map(([e, n]) => `L${(6 + e * scale).toFixed(1)} ${(H - 6 - n * scale).toFixed(1)}`).join("")}`} />
-      <circle className="p-ink" cx={6} cy={H - 6} r={4} />
-    </Frame>
+      {found.map((t) => {
+        const [cx, cy] = at(...t.centre_km!);
+        return <circle key={t.hours} className="preview__cloud" cx={cx} cy={cy} r={9 + t.hours / 2.6} />;
+      })}
+    </>
   );
 }
 
-export function CardPreview() {
+function advice({ product }: Payload) {
+  const card = product.cards[product.default_level];
   return (
-    <Frame>
-      {[0, 1, 2].map((i) => (
-        <g key={i} transform={`translate(0 ${10 + i * 23})`}>
-          <circle className={i === 0 ? "p-leaf" : "p-ring"} cx={8} cy={6} r={7} />
-          <rect className="p-track" x={26} y={2} width={[214, 176, 196][i]} height={8} rx={4} />
-        </g>
-      ))}
-    </Frame>
+    <foreignObject width={W} height={H}>
+      <div className="preview__card">
+        <p>{card.message}</p>
+        <ul>
+          {card.actions.map((action) => (
+            <li key={action}>{action}</li>
+          ))}
+        </ul>
+      </div>
+    </foreignObject>
   );
 }

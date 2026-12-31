@@ -19,13 +19,15 @@ function toRgb(color: string): [number, number, number] {
 /**
  * Puts the leaf scene on a canvas inside `host`. three.js is fetched here and nowhere else, the
  * scene stops while it is off screen, `table` marks where the counted leaves should lie, and
- * `clear` is text the hanging leaves must stay above on a tall screen.
+ * `grounds` names the paper and ink tokens for the shoots and for the plate.
  */
 export function useLeafStage(
   host: RefObject<HTMLElement | null>,
   table: RefObject<HTMLElement | null>,
-  clear?: RefObject<HTMLElement | null>,
+  grounds: { shoots: [string, string]; plate: [string, string] },
 ) {
+  const [shootsPaper, shootsInk] = grounds.shoots;
+  const [platePaper, plateInk] = grounds.plate;
   const [state, setState] = useState<LeafStageState>({ stage: null, failed: false, grid: { columns: 20, rows: 5 } });
 
   useEffect(() => {
@@ -44,9 +46,7 @@ export function useLeafStage(
       const inner = (table.current ?? parent).getBoundingClientRect();
       if (outer.width < 2 || outer.height < 2 || inner.width < 2) return;
       const grid = gridFor(inner.width, inner.height);
-      const text = clear?.current ? clear.current.getBoundingClientRect().top - outer.top : outer.height * 0.44;
       stage.setLayout({
-        canopy: Math.max(160, text),
         width: outer.width,
         height: outer.height,
         count: { left: inner.left - outer.left, top: inner.top - outer.top, width: inner.width, height: inner.height },
@@ -57,6 +57,10 @@ export function useLeafStage(
 
     const sizes = new ResizeObserver(place);
     const sight = new IntersectionObserver(([entry]) => (entry.isIntersecting ? stage?.start() : stage?.stop()));
+    const brush = (event: PointerEvent) => {
+      const box = parent.getBoundingClientRect();
+      stage?.brush(event.clientX - box.left, event.clientY - box.top);
+    };
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const settle = () => {
       stage?.setStill(calm.matches);
@@ -67,13 +71,17 @@ export function useLeafStage(
       .then(({ LeafStage }) => {
         if (cancelled) return;
         stage = new LeafStage(canvas);
-        stage.setGround(toRgb(getComputedStyle(parent).getPropertyValue("--ground")));
+        const token = (name: string) => toRgb(getComputedStyle(parent).getPropertyValue(name));
+        stage.setGrounds(
+          { paper: token(shootsPaper), ink: token(shootsInk) },
+          { paper: token(platePaper), ink: token(plateInk) },
+        );
         stage.setStill(calm.matches);
         place();
         sizes.observe(parent);
         if (table.current) sizes.observe(table.current);
-        if (clear?.current) sizes.observe(clear.current);
         sight.observe(parent);
+        window.addEventListener("pointermove", brush, { passive: true });
         calm.addEventListener("change", settle);
         setState((now) => ({ ...now, stage }));
       })
@@ -87,11 +95,12 @@ export function useLeafStage(
       cancelled = true;
       sizes.disconnect();
       sight.disconnect();
+      window.removeEventListener("pointermove", brush);
       calm.removeEventListener("change", settle);
       stage?.dispose();
       canvas.remove();
     };
-  }, [host, table, clear]);
+  }, [host, table, shootsPaper, shootsInk, platePaper, plateInk]);
 
   return state;
 }

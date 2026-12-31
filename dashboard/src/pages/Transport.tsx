@@ -1,4 +1,4 @@
-import { Facts, PageHead, Section, Source, Table } from "../components/Page";
+import { Section, Source, Table } from "../components/Page";
 import { BarScale, SignedBar } from "../components/SignedBars";
 import { TracerMap } from "../components/TracerMap";
 import type { Payload, Transport as TransportData } from "../data/types";
@@ -13,28 +13,33 @@ export default function Transport({ data }: { data: Payload }) {
 
   return (
     <>
-      <PageHead title="Where the gas went">
-        <p>
-          In 1983 an inert gas was released in Ohio and sampled at {t.n_stations} stations. The lab asked its wind models to say
-          where it would turn up.
-        </p>
-        <p className="aside">
-          This tests arithmetic about wind. A gas isn&rsquo;t a spore, so nothing here is evidence about crop disease.
-        </p>
-      </PageHead>
-
-      <section className="section wind-map" aria-label="The release, hour by hour">
-        <div className="wrap wind-map__grid">
-          <TracerMap transport={t} />
-          <Facts
-            items={[
-              { label: "Air samples", value: String(t.n_total), tone: "tracer", note: `From ${t.n_stations} stations, 1 to ${fixed(t.hour_range[1], 0)} hours after release.` },
-              { label: "Samples with no gas", value: percent(t.zero_frac, 1), tone: "tracer", note: `The other ${t.n_detect} found some.` },
-              { label: "HYSPLIT runs", value: "0", note: "The standard model isn\u2019t installed, and the lab won\u2019t fake its path." },
-            ]}
-          />
-        </div>
-        <div className="wrap">
+      <section className="release-map" aria-label="The release, hour by hour">
+        <TracerMap transport={t} />
+        <div className="release-map__text">
+          <h1>Where the gas went</h1>
+          <p className="release-map__lede">
+            In 1983 an inert gas was released in Ohio and sampled at {t.n_stations} stations. The lab asked its wind
+            models to say where it would turn up.
+          </p>
+          <p className="aside">
+            This tests arithmetic about wind. A gas isn&rsquo;t a spore, so nothing here is evidence about crop disease.
+          </p>
+          <dl>
+            <div>
+              <dd>{t.n_total}</dd>
+              <dt>air samples, taken 1 to {fixed(t.hour_range[1], 0)} hours after the release</dt>
+            </div>
+            <div>
+              <dd>{percent(t.zero_frac, 0)}</dd>
+              <dt>of them found no gas at all. The other {t.n_detect} found some</dt>
+            </div>
+            <div>
+              <dd>0</dd>
+              <dt>
+                runs of HYSPLIT, the standard model. It isn&rsquo;t installed, and the lab won&rsquo;t fake its path
+              </dt>
+            </div>
+          </dl>
           <Source>
             <code>{t.tracer.source_file}</code>, {t.dataset}
           </Source>
@@ -51,19 +56,22 @@ export default function Transport({ data }: { data: Payload }) {
           </p>
         }
       >
-        <div className="columns columns--wide">
-          <div className="bartable">
-            <Table caption="Correlation with the measured gas, in logs. FAC2 is the share of detections within a factor of two." narrow>
+        <div className="lead">
+          <div>
+            <Table
+              caption="Correlation with the measured gas, in logs. FAC2 is the share of detections within a factor of two."
+              narrow
+            >
               <thead>
                 <tr>
                   <th scope="col">Model</th>
-                  <th scope="col" className="num bartable__wide">
+                  <th scope="col" className="num">
                     RMSE, log
                   </th>
-                  <th scope="col" className="num bartable__wide">
+                  <th scope="col" className="num">
                     FAC2
                   </th>
-                  <th scope="col" className="bartable__bar" aria-hidden="true">
+                  <th scope="col" className="signed__column" aria-hidden="true">
                     <BarScale max={0.4} />
                   </th>
                   <th scope="col" className="num">
@@ -74,18 +82,15 @@ export default function Transport({ data }: { data: Payload }) {
               <tbody>
                 {test.rows.map((row) => (
                   <tr key={row.label}>
-                    <th scope="row">
-                      {row.label}
-                      <span className="bartable__fold">
-                        Log RMSE {cell(row.rmse_log)}, FAC2 {cell(row.fac2_detects)}
-                      </span>
-                    </th>
-                    <td className="num bartable__wide">{cell(row.rmse_log)}</td>
-                    <td className="num bartable__wide">{cell(row.fac2_detects)}</td>
-                    <td className="bartable__bar" aria-hidden="true">
+                    <th scope="row">{row.label}</th>
+                    <td className="num">{cell(row.rmse_log)}</td>
+                    <td className="num">{cell(row.fac2_detects)}</td>
+                    <td className="signed__column" aria-hidden="true">
                       <SignedBar value={row.correlation_log} max={0.4} />
                     </td>
-                    <td className="num">{row === persistence ? <b>{cell(row.correlation_log)}</b> : cell(row.correlation_log)}</td>
+                    <td className="num">
+                      {row === persistence ? <b>{cell(row.correlation_log)}</b> : cell(row.correlation_log)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -93,12 +98,13 @@ export default function Transport({ data }: { data: Payload }) {
           </div>
           <div className="stack">
             <p>
-              Station persistence knows no physics. It repeats each station&rsquo;s last reading, and it lands within a factor of
-              two on {percent(persistence.fac2_detects ?? 0)} of detections. The puff manages {percent(puff.fac2_detects ?? 0)}.
+              Station persistence knows no physics. It repeats each station&rsquo;s last reading, and it lands within a
+              factor of two on {percent(persistence.fac2_detects ?? 0)} of detections. The puff manages{" "}
+              {percent(puff.fac2_detects ?? 0)}.
             </p>
             <p className="aside">
-              The puff does have the lowest RMSE. That alone isn&rsquo;t skill: the lab&rsquo;s test also asks for a positive
-              correlation, and the puff&rsquo;s is negative.
+              The puff does have the lowest RMSE. That alone isn&rsquo;t skill: the lab&rsquo;s test also asks for a
+              positive correlation, and the puff&rsquo;s is negative.
             </p>
           </div>
         </div>
@@ -114,8 +120,8 @@ export default function Transport({ data }: { data: Payload }) {
         title="Change the split, change the sign"
         intro={
           <p>
-            The puff&rsquo;s correlation on the same samples, held out three ways. A result that turns on the split isn&rsquo;t
-            skill, so the lab reports all three.
+            The puff&rsquo;s correlation on the same samples, held out three ways. A result that turns on the split
+            isn&rsquo;t skill, so the lab reports all three.
           </p>
         }
       >
@@ -150,11 +156,12 @@ export default function Transport({ data }: { data: Payload }) {
             );
           })}
         </ul>
-        <div className="note wind-note">
+        <div className="wind-note">
           <h3>What this page can&rsquo;t be used for</h3>
           <p>
-            Transport and disease evidence stay apart until a source, a pathogen, a place and a time all line up. This release
-            can&rsquo;t stand in for spores reaching a coffee nursery, and no number here belongs in a sentence about infection.
+            Transport and disease evidence stay apart until a source, a pathogen, a place and a time all line up. This
+            release can&rsquo;t stand in for spores reaching a coffee nursery, and no number here belongs in a sentence
+            about infection.
           </p>
         </div>
         <p className="source hash">
@@ -212,7 +219,12 @@ function RealWinds({ transport: t }: { transport: TransportData }) {
   const realWind = t.meteo.rows.find((r) => r.label === "ERA5 time-varying puff")!;
   const arrows = [
     { key: "model", name: "Fitted puff", bearing: t.puff_fit.bearing_deg, speed: t.puff_fit.speed_kmh },
-    { key: "weather", name: "ERA5 wind", bearing: t.meteo.mean_era5_bearing_holdout_deg, speed: t.meteo.mean_era5_speed_holdout_kmh },
+    {
+      key: "weather",
+      name: "ERA5 wind",
+      bearing: t.meteo.mean_era5_bearing_holdout_deg,
+      speed: t.meteo.mean_era5_speed_holdout_kmh,
+    },
     { key: "tracer", name: "Measured gas", bearing: gas.bearing, speed: gas.speed },
   ];
 
@@ -221,14 +233,23 @@ function RealWinds({ transport: t }: { transport: TransportData }) {
       title="Real winds didn&rsquo;t rescue it"
       intro={
         <p>
-          The lab then steered the puff with ERA5, a record of past winds. The correlation got less bad, but the log error rose
-          from {fixed(fixedWind.rmse_log, 2)} to {fixed(realWind.rmse_log, 2)}.
+          The lab then steered the puff with ERA5, a record of past winds. The correlation got less bad, but the log
+          error rose from {fixed(fixedWind.rmse_log, 2)} to {fixed(realWind.rmse_log, 2)}.
         </p>
       }
     >
-      <div className="columns winds">
+      <div className="halves winds">
         <figure className="figure">
-          <svg className="compass" viewBox="-196 -190 500 384" role="img" aria-label={arrows.map((a) => `${a.name}: towards ${Math.round(a.bearing)} degrees at ${fixed(a.speed, 0)} kilometres an hour`).join(". ")}>
+          <svg
+            className="compass"
+            viewBox="-196 -190 500 384"
+            role="img"
+            aria-label={arrows
+              .map(
+                (a) => `${a.name}: towards ${Math.round(a.bearing)} degrees at ${fixed(a.speed, 0)} kilometres an hour`,
+              )
+              .join(". ")}
+          >
             <circle className="compass__ring" r={FULL} />
             <circle className="compass__ring" r={FULL / 2} />
             <text className="compass__pole" y={-FULL - 12}>
@@ -259,7 +280,11 @@ function RealWinds({ transport: t }: { transport: TransportData }) {
                     <line y1={0} y2={-reach + 10} />
                     <path d={`M0 ${-reach}l-9 18h18Z`} />
                   </g>
-                  <text x={x + (x < 0 ? -10 : 12)} y={y + (arrow.key === "tracer" ? 22 : -4)} textAnchor={x < 0 ? "end" : "start"}>
+                  <text
+                    x={x + (x < 0 ? -10 : 12)}
+                    y={y + (arrow.key === "tracer" ? 22 : -4)}
+                    textAnchor={x < 0 ? "end" : "start"}
+                  >
                     {arrow.name}
                   </text>
                 </g>
@@ -268,8 +293,8 @@ function RealWinds({ transport: t }: { transport: TransportData }) {
             <circle className="compass__hub" r={5} />
           </svg>
           <figcaption>
-            Direction is where the air was heading, length is speed. ERA5 is the average at the release point over the test
-            hours. The gas arrow runs to its centre at {last.hours} hours.
+            Direction is where the air was heading, length is speed. ERA5 is the average at the release point over the
+            test hours. The gas arrow runs to its centre at {last.hours} hours.
           </figcaption>
         </figure>
         <Table caption="The puff and corridor, with fixed and real winds" narrow>

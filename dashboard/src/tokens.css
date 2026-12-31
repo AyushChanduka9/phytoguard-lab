@@ -1,119 +1,60 @@
-/* Hallmark · v2.0.0 · theme: custom · idea: "a hundred leaves: the site counts disease the way the nursery did, one leaf at a time" · vibe: "monsoon light, wet leaves, plain counting" · nav: wordmark left, six plain links right · footer: a deep-green sources ledger · hero: canopy over a season chart that drives it · posture: headline low left, leaves from the top right · axes: light, flared sans, leaf green with rust and rain blue */
-/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: R, several sections gave one result twice, as a chart and again as a table; merged into tables that carry their own bars */
-/* Hallmark · waive 80 · a chart of real data, named as one by its aria-label · the leaves carry the nursery's weekly counts, and the lab has no photographs to show */
-/* Hallmark · waive 82 · a chart whose marks differ, spotted against clean · a share of a hundred leaves is what the nursery measured, and the season handle changes it */
-/* Hallmark · answered F3 · base.css balances every h1, h2 and h3 */
-/* Hallmark · dismissed F4 · .button--deep is an outline on the deep green, so each page keeps one filled button */
-/* Hallmark · dismissed F6 · .p-figure is one still number in a thumbnail, with nothing lined up under it */
-/* Hallmark · dismissed F25 · the week column stays pinned while the readings scroll sideways */
-/* Hallmark · dismissed 58 · the hero's second sentence is the result, and the last screen's extra words are licence credits */
+/* One paper, one ink, and a colour only where the data has something to say:
+ * rust is disease, blue is weather, plum is the tracer gas, green is the lab. */
+
 :root {
-  color-scheme: light;
+  --paper: #f6f8f2;
+  --tint: #dfecd8;
+  --deep: #0c4a2a;
+  --ink: #12291b;
+  --ink-soft: #45564a;
+  --rule: #b4c4b1;
+  --plate-ink: #0f4a2b;
+  --shoot-ink: #c4e6b3;
 
-  /* Type: one family. Display wears Commissioner's flared terminals, text does not. */
-  --font-text: "Commissioner Variable", "Segoe UI", system-ui, sans-serif;
-  --flared: "FLAR" 100;
-  --plain: "FLAR" 0;
-  --weight-text: 400;
-  --weight-strong: 560;
-  --weight-display: 640;
+  --green: #0b6b3a;
+  --rust: #d94e14;
+  --rust-text: #a63a0b;
+  --halo: #f6b938;
+  --blue: #2a6fc4;
+  --blue-text: #1b559e;
+  --plum: #7a3e9d;
 
-  --text-xs: 0.8125rem;
-  --text-sm: 0.9375rem;
-  --text-md: 1.0625rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
-  --text-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
-  --text-h2: clamp(2rem, 1.35rem + 2.2vw, 3.5rem);
-  --text-h1: clamp(2.375rem, 1.5rem + 3.3vw, 4.5rem);
-  --text-hero: clamp(2.875rem, 1.2rem + 6vw, 6.5rem);
-  --text-figure: clamp(2.25rem, 1.6rem + 2.2vw, 3.75rem);
-  --text-verdict: clamp(4rem, 2rem + 9vw, 10rem);
+  --chart-disease: var(--rust);
+  --chart-weather: var(--blue);
+  --chart-model: var(--ink);
+  --chart-context: #93a591;
+  --chart-grid: #d3ddcf;
+  --chart-axis: var(--ink-soft);
 
-  --space-3xs: 2px;
-  --space-2xs: 4px;
-  --space-xs: 8px;
-  --space-sm: 12px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 40px;
-  --space-2xl: 64px;
-  --space-3xl: 96px;
-  --space-section: clamp(88px, 11vw, 168px);
-  --space-section-s: clamp(64px, 8vw, 120px);
+  --display: "Besley Variable", Georgia, serif;
+  --text: "Anek Latin Variable", "Segoe UI", sans-serif;
 
-  --container: 1360px;
-  --gutter: clamp(16px, 5vw, 64px);
-  --gap-columns: clamp(24px, 4vw, 56px);
-  --radius: 10px;
-  --radius-inner: 6px;
+  --size-huge: min(8.4vw, 17.4vh);
+  --size-h1: 4.25rem;
+  --size-h2: 3.25rem;
+  --size-h3: 1.5rem;
+  --size-lede: 1.375rem;
+  --size-body: 1.125rem;
+  --size-label: 0.9375rem;
 
-  /* Ground: an overcast monsoon sky, and the paper the counts were written on. */
-  --color-sky-high: oklch(80% 0.032 222);
-  --color-sky: oklch(87% 0.022 212);
-  --color-sky-low: oklch(93% 0.014 196);
-  --color-paper: oklch(98% 0.007 150);
-  --color-paper-2: oklch(95% 0.014 152);
-  --color-paper-3: oklch(91.5% 0.02 152);
-  --color-rule: oklch(86% 0.018 155);
-  --color-rule-2: oklch(63% 0.035 156);
-
-  --color-ink: oklch(23% 0.045 158);
-  --color-ink-2: oklch(38% 0.036 158);
-  --color-ink-3: oklch(46% 0.032 158);
-
-  --color-deep: oklch(29% 0.06 156);
-  --color-deep-2: oklch(35% 0.066 155);
-  --color-deep-rule: oklch(46% 0.06 155);
-  --color-on-deep: oklch(97% 0.014 140);
-  --color-on-deep-2: oklch(86% 0.034 145);
-
-  --color-leaf: oklch(45% 0.115 149);
-  --color-leaf-hover: oklch(39% 0.1 150);
-  --color-leaf-soft: oklch(92% 0.05 142);
-  --color-flush: oklch(86% 0.17 126);
-  --color-focus: oklch(45% 0.16 262);
-  --color-focus-deep: oklch(88% 0.15 100);
-
-  /* What a colour means never changes: rust is disease, blue is weather, plum is the tracer,
-   * ink is a model. Checked for colour-blind separation on paper and on deep green. */
-  --color-disease: oklch(56% 0.15 45);
-  --color-disease-ink: oklch(47% 0.135 42);
-  --color-disease-soft: oklch(91% 0.045 55);
-  --color-weather: oklch(52% 0.11 240);
-  --color-weather-ink: oklch(44% 0.1 243);
-  --color-tracer: oklch(45% 0.12 330);
-  --color-land: oklch(91% 0.026 135);
-  --color-water: oklch(94.5% 0.014 215);
-
-  --chart-disease: var(--color-disease);
-  --chart-weather: var(--color-weather);
-  --chart-model: var(--color-ink);
-  --chart-context: oklch(66% 0.03 158);
-  --chart-grid: var(--color-rule);
-  --chart-axis: var(--color-ink-3);
-
-  --shadow-card: 0 1px 1px oklch(23% 0.045 158 / 0.06), 0 14px 34px -14px oklch(23% 0.045 158 / 0.28);
-  --shadow-pop: 0 2px 4px oklch(23% 0.045 158 / 0.08), 0 12px 28px -8px oklch(23% 0.045 158 / 0.32);
-
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms;
-  --dur-short: 220ms;
-  --dur-long: 520ms;
-
-  --z-raised: 10;
-  --z-nav: 300;
-  --z-tooltip: 600;
+  --gutter: 3vw;
+  --gap: 2.5rem;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 
-/* The deep-green ground swaps the chart roles for lighter steps of the same hues. */
 .on-deep {
-  --chart-disease: oklch(68% 0.155 48);
-  --chart-weather: oklch(66% 0.11 235);
-  --chart-model: var(--color-on-deep);
-  --chart-context: oklch(68% 0.05 152);
-  --chart-grid: oklch(41% 0.055 155);
-  --chart-axis: var(--color-on-deep-2);
-  --color-focus: var(--color-focus-deep);
+  --ink: #edf6e4;
+  --ink-soft: #b9d5b0;
+  --rule: #3b7450;
+  --green: #d3f0c3;
+  --rust: #ff8a4c;
+  --rust-text: #ffab7c;
+  --blue: #8fc4f7;
+  --blue-text: #a9d2fa;
+  --chart-disease: var(--rust);
+  --chart-weather: var(--blue);
+  --chart-axis: var(--ink-soft);
+  --chart-model: #ffffff;
+  --chart-context: #6ba07c;
+  --chart-grid: #235c3b;
 }

@@ -1,71 +1,48 @@
 import { useState } from "react";
-import { Facts, PageHead, Section, Source, Table } from "../components/Page";
+import type { ReactNode } from "react";
+import { Coast } from "../components/Coast";
+import { Spot as LeafSpot } from "../components/Inks";
+import { Section, Source, Table } from "../components/Page";
 import outlines from "../data/outlines.json";
-import type { Payload } from "../data/types";
+import type { GateOutcome, Payload } from "../data/types";
 import { day, fixed, sentence } from "../lib/format";
 import { plane, toPath, toPlane } from "../lib/geo";
 import type { Plane } from "../lib/geo";
 import "./overview.css";
 
 export default function Overview({ data }: { data: Payload }) {
-  const { status, sites, weekly, transport } = data;
-  const gateDay = day(status.gate_date.slice(0, 10));
-  const refused = status.gate_outcomes.filter((gate) => gate.decision.startsWith("NO-GO")).length;
+  const { status } = data;
+  const refused = status.gate_outcomes.filter((gate) => gate.decision.startsWith("NO-GO"));
+  const agreed = status.gate_outcomes.filter((gate) => !gate.decision.startsWith("NO-GO"));
 
   return (
     <>
-      <PageHead
-        title="Where the lab stands"
-        foot={
-          <Facts
-            items={[
-              { label: "Weeks counted", value: String(weekly.rows.length), tone: "disease", note: "Coffee, over two monsoon seasons: 2018 and 2019." },
-              { label: "Coffee nurseries", value: "1", tone: "disease", note: "50 seedlings, counted every week." },
-              { label: "Brazil wheat records", value: String(sites.brazil.n), note: `${sites.brazil.sites.length} sites, 2012 to 2020. A stand-in, not India.` },
-              { label: "Tracer gas samples", value: String(transport.n_total), tone: "tracer", note: `${transport.n_stations} stations in 1983. An inert gas, not a pathogen.` },
-            ]}
-          />
-        }
-      >
-        <p>If you know where the wind blew, can you predict crop disease better than from weather alone?</p>
-        <p className="aside">In the lab&rsquo;s words: &ldquo;{status.question}&rdquo;</p>
-      </PageHead>
-
-      <Section
-        title="What the lab will claim, and what it won&rsquo;t"
-        intro={
+      <header className="question">
+        <h1>If you know where the wind blew, can you predict crop disease better than from weather alone?</h1>
+        <div>
           <p>
-            Seven decisions, recorded on {gateDay}. {sentence(COUNT[refused] ?? String(refused))} are no. The first is
-            enforced in code: <code>train_baselines.py --publication</code> stops with an error.
+            The lab can&rsquo;t say yet. It has one coffee nursery, two seasons and a wind model that fails its own
+            test.
           </p>
-        }
-      >
-        <ol className="gates">
-          {status.gate_outcomes.map((gate) => {
-            const [call, limit] = gate.decision.split(" (");
-            return (
-              <li key={gate.track} data-call={call}>
-                <p className="gates__call">{call}</p>
-                <h3>{gate.track}</h3>
-                <p className="gates__why">
-                  {asWritten(gate.why)}.{limit ? <span> {sentence(limit.replace(")", ""))}.</span> : null}
-                </p>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="turn">
-          <h3>What would change the first answer</h3>
-          <ol>
+          <p className="aside">In its own words: &ldquo;{status.question}&rdquo;</p>
+        </div>
+      </header>
+
+      <section className="rulings" aria-label="What the lab will and won&rsquo;t claim">
+        <Rulings call="NO-GO" gates={refused}>
+          <h3 className="rulings__turn">What would change the first one</h3>
+          <ol className="changes">
             {status.would_change_decision.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ol>
-        </div>
+        </Rulings>
+        <Rulings call="GO" gates={agreed} />
         <Source>
-          <code>research/decisions/go_nogo.md</code>
+          <code>research/decisions/go_nogo.md</code>, {day(status.gate_date.slice(0, 10))}. The first ruling is enforced
+          in code: <code>train_baselines.py --publication</code> stops with an error.
         </Source>
-      </Section>
+      </section>
 
       <WhereFrom data={data} />
 
@@ -73,8 +50,8 @@ export default function Overview({ data }: { data: Payload }) {
         title="How close it is"
         intro={
           <p>
-            The lab&rsquo;s own rough estimates on {day(status.status_date)}. They measure evidence, so finished code
-            doesn&rsquo;t count for much.
+            The lab&rsquo;s own rough estimates, {day(status.status_date)}, with its note on each. They measure
+            evidence, so finished code doesn&rsquo;t count for much.
           </p>
         }
       >
@@ -82,11 +59,11 @@ export default function Overview({ data }: { data: Payload }) {
           {status.completion.map((slice) => (
             <li key={slice.slice}>
               <h3>{sentence(slice.slice)}</h3>
-              <p className="progress__value">{slice.percent}%</p>
               <span className="progress__bar" aria-hidden="true">
-                <span style={{ transform: `scaleX(${slice.percent / 100})` }} />
+                <span style={{ width: `${slice.percent}%` }} />
               </span>
-              <p className="progress__why">Blocker, as recorded: {slice.blocker}</p>
+              <b>{slice.percent}%</b>
+              <p>{slice.blocker}</p>
             </li>
           ))}
         </ul>
@@ -98,12 +75,32 @@ export default function Overview({ data }: { data: Payload }) {
   );
 }
 
+function Rulings({ call, gates, children }: { call: string; gates: GateOutcome[]; children?: ReactNode }) {
+  return (
+    <div className="rulings__side" data-call={call}>
+      <h2>{call}</h2>
+      <ul>
+        {gates.map((gate) => {
+          const limit = gate.decision.split(" (")[1];
+          return (
+            <li key={gate.track}>
+              <h3>{gate.track}</h3>
+              <p>
+                {asWritten(gate.why)}.{limit ? ` ${sentence(limit.replace(")", ""))}.` : null}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+      {children}
+    </div>
+  );
+}
+
 /** Capitalises prose, and leaves "n = 44" and file paths the way the record has them. */
 function asWritten(text: string) {
   return /^[a-z]{2,}[ -]/.test(text) ? sentence(text) : text;
 }
-
-const COUNT: Record<number, string> = { 1: "one", 2: "two", 3: "three", 4: "four" };
 
 /* --- the two maps ------------------------------------------------------------- */
 
@@ -143,7 +140,14 @@ function WhereFrom({ data }: { data: Payload }) {
   const { coffee, brazil } = data.sites;
   const [active, setActive] = useState<string | null>(null);
 
-  const nursery: Spot = { id: coffee.name, name: coffee.name, lat: coffee.lat, lon: coffee.lon, n: coffee.n, at: "right" };
+  const nursery: Spot = {
+    id: coffee.name,
+    name: coffee.name,
+    lat: coffee.lat,
+    lon: coffee.lon,
+    n: coffee.n,
+    at: "right",
+  };
   const wheat: Spot[] = brazil.sites.map((site) => ({
     id: `${site.name}, ${site.state}`,
     name: site.name,
@@ -159,12 +163,12 @@ function WhereFrom({ data }: { data: Payload }) {
       title="Where the numbers come from"
       intro={
         <p>
-          Both maps are drawn to one scale, with coastlines only. A larger dot means more rows. The coffee is the study;
-          the wheat only tests the code.
+          Both maps share one scale, and show coastlines only. A larger mark means more rows. The coffee is the study.
+          The wheat only tests the code.
         </p>
       }
     >
-      <div className="columns">
+      <div className="atlas">
         <SiteMap
           title="Coffee, Karnataka, India"
           note={`${coffee.n} weekly counts of Myrothecium leaf spot.`}
@@ -190,26 +194,35 @@ function WhereFrom({ data }: { data: Payload }) {
           active={active}
           onActive={setActive}
         />
+        <Table caption="Every labelled site in the repository" narrow>
+          <thead>
+            <tr>
+              <th scope="col">Site</th>
+              <th scope="col" className="num">
+                Latitude
+              </th>
+              <th scope="col" className="num">
+                Longitude
+              </th>
+              <th scope="col" className="num">
+                Rows
+              </th>
+            </tr>
+          </thead>
+          <SiteRows
+            heading="India. Coffee, Myrothecium leaf spot"
+            spots={[nursery]}
+            active={active}
+            onActive={setActive}
+          />
+          <SiteRows
+            heading="Brazil, not India. Wheat, wheat blast"
+            spots={wheat}
+            active={active}
+            onActive={setActive}
+          />
+        </Table>
       </div>
-
-      <Table caption="Every labelled site in the repository" narrow>
-        <thead>
-          <tr>
-            <th scope="col">Site</th>
-            <th scope="col" className="num">
-              Latitude
-            </th>
-            <th scope="col" className="num">
-              Longitude
-            </th>
-            <th scope="col" className="num">
-              Rows
-            </th>
-          </tr>
-        </thead>
-        <SiteRows heading="India. Coffee, Myrothecium leaf spot" spots={[nursery]} active={active} onActive={setActive} />
-        <SiteRows heading="Brazil, not India. Wheat, wheat blast" spots={wheat} active={active} onActive={setActive} />
-      </Table>
       <Source>
         <code>data/catalog.csv</code>, and the r4pde BlastWheat table
       </Source>
@@ -282,7 +295,7 @@ function SiteMap({
         role="img"
         aria-label={`${title}. ${spots.length === 1 ? "One site" : `${spots.length} sites`}, listed in the table below.`}
       >
-        <path className="map__land" d={toPath(view, land, true)} />
+        <Coast land={toPath(view, land, true)} gap={15} />
         {waters.map((water) => {
           const [x, y] = toPlane(view, water.lon, water.lat);
           return (
@@ -295,20 +308,19 @@ function SiteMap({
           const [x, y] = toPlane(view, spot.lon, spot.lat);
           const r = 17 + 4.6 * Math.sqrt(spot.n);
           return (
-            <circle
+            <g
               key={spot.id}
-              className="sites__dot"
+              className="sites__mark"
               data-active={active === spot.id}
-              cx={x}
-              cy={y}
-              r={r}
+              transform={`translate(${x} ${y})`}
               onPointerEnter={() => onActive(spot.id)}
               onPointerLeave={() => onActive(null)}
             >
               <title>
                 {spot.id}, {spot.n} rows
               </title>
-            </circle>
+              {kind === "study" ? <LeafSpot r={r} /> : <circle r={r} />}
+            </g>
           );
         })}
         {spots.map((spot) => {

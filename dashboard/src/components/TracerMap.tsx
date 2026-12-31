@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import outlines from "../data/outlines.json";
 import type { Transport } from "../data/types";
 import { plane, toPath, toPlane } from "../lib/geo";
+import { Coast } from "./Coast";
 import { PlayButton } from "./Controls";
 
 const KM_PER_LON = 85;
@@ -20,12 +21,12 @@ const [NEW_YORK_X, NEW_YORK_Y] = toPlane(VIEW, -74.0, 40.71);
 const [MONTREAL_X, MONTREAL_Y] = toPlane(VIEW, -73.57, 45.5);
 
 /** The real 1983 release, station by station, with the fitted puff drawn over it. */
-export function TracerMap({ transport }: { transport: Transport }) {
+export function TracerMap({ transport, opensAt = 40 }: { transport: Transport; opensAt?: number }) {
   const { tracer, puff_fit: fit } = transport;
   const { times, stations, release } = tracer;
   const strongest = transport.measured_max;
 
-  const [index, setIndex] = useState(() => times.findIndex((t) => t.hours === 40));
+  const [index, setIndex] = useState(() => times.findIndex((t) => t.hours === opensAt));
   const [playing, setPlaying] = useState(false);
   const now = times[Math.max(0, index)];
 
@@ -56,6 +57,7 @@ export function TracerMap({ transport }: { transport: Transport }) {
   const [px, py] = puffAt(now.hours);
   const [endX, endY] = puffAt(times[times.length - 1].hours);
   const gap = centre ? Math.round(Math.hypot(centre.x - px, centre.y - py)) : null;
+  const hours = now.hours === 1 ? "1 hour" : `${now.hours} hours`;
   const found = now.samples.filter(([, value]) => value > 0).length;
 
   return (
@@ -64,10 +66,9 @@ export function TracerMap({ transport }: { transport: Transport }) {
         className="map"
         viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
         role="img"
-        aria-label={`Map of the northeastern United States, ${now.hours} hours after the release. Gas was found at ${found} of ${now.samples.length} stations sampled.`}
+        aria-label={`Map of the northeastern United States, ${hours} after the release. Gas was found at ${found} of ${now.samples.length} stations sampled.`}
       >
-        <path className="map__land" d={LAND} />
-        <path className="map__lakes" d={LAKES} />
+        <Coast land={LAND} lakes={LAKES} gap={7} />
         <path className="map__lines" d={STATES} />
         <circle className="map__town" cx={MONTREAL_X} cy={MONTREAL_Y} r={5} />
         <circle className="map__town" cx={NEW_YORK_X} cy={NEW_YORK_Y} r={5} />
@@ -88,7 +89,13 @@ export function TracerMap({ transport }: { transport: Transport }) {
           if (value === undefined) return <circle key={i} className="station" cx={x} cy={y} r={4} />;
           if (value === 0) return <circle key={i} className="station station--none" cx={x} cy={y} r={8} />;
           const size = 10 + 26 * (Math.log1p(value) / Math.log1p(strongest));
-          return <circle key={i} className="station station--gas" cx={x} cy={y} r={size} />;
+          return (
+            <g key={i} className="station--gas">
+              <circle cx={x} cy={y} r={size} />
+              {size > 16 ? <circle cx={x} cy={y} r={size * 0.62} /> : null}
+              <circle cx={x} cy={y} r={size * 0.28} />
+            </g>
+          );
         })}
 
         {travelled.length > 1 ? (
@@ -105,7 +112,7 @@ export function TracerMap({ transport }: { transport: Transport }) {
             </text>
           );
         })}
-        <text className="map__place" x={MONTREAL_X - 14} y={MONTREAL_Y + 8} textAnchor="end">
+        <text className="map__place" x={MONTREAL_X - 24} y={MONTREAL_Y + 8} textAnchor="end">
           Montreal
         </text>
         <text className="map__place" data-over="water" x={NEW_YORK_X + 74} y={NEW_YORK_Y + 76}>
@@ -130,7 +137,7 @@ export function TracerMap({ transport }: { transport: Transport }) {
           step={1}
           value={index}
           aria-label="Hours after the release"
-          aria-valuetext={`${now.hours} hours after the release`}
+          aria-valuetext={`${hours} after the release`}
           style={{ "--fill": `${(index / (times.length - 1)) * 100}%` } as CSSProperties}
           onChange={(event) => {
             setPlaying(false);
@@ -138,14 +145,14 @@ export function TracerMap({ transport }: { transport: Transport }) {
           }}
         />
         <p className="tracer__reading">
-          <b>{now.hours} hours</b> after release.{" "}
-          {gap === null ? "Too few stations found gas to place its centre." : `The puff is ${gap} km off the gas.`}
+          <b>{hours} after release</b>
+          <span>{gap === null ? "Too few readings to place the gas." : `The puff is ${gap} km off the gas.`}</span>
         </p>
       </div>
 
       <ul className="keys">
         <li>
-          <span className="key key--dot" style={{ color: "var(--color-tracer)" }} aria-hidden="true" />
+          <span className="key key--dot" style={{ color: "var(--plum)" }} aria-hidden="true" />
           Gas measured, larger is stronger
         </li>
         <li>
@@ -153,11 +160,11 @@ export function TracerMap({ transport }: { transport: Transport }) {
           Sampled, no gas
         </li>
         <li>
-          <span className="key key--line" style={{ color: "var(--color-tracer)" }} aria-hidden="true" />
+          <span className="key key--line" style={{ color: "var(--plum)" }} aria-hidden="true" />
           Centre of the gas
         </li>
         <li>
-          <span className="key key--dash" style={{ color: "var(--color-ink)" }} aria-hidden="true" />
+          <span className="key key--dash" style={{ color: "var(--ink)" }} aria-hidden="true" />
           Fitted puff
         </li>
       </ul>

@@ -1,180 +1,94 @@
-.filters--head {
-  margin-block-end: 0;
-}
-
-.pagehead:has(.filters--head) {
-  padding-block-end: clamp(32px, 4vw, 56px);
-}
-
-/* The page's sky ends where the weather chart begins, so rain falls from it. */
-.record .wrap {
-  min-width: 0;
-}
-
-.record__weather {
-  height: clamp(150px, 22vw, 230px);
-}
-
-.record__disease {
-  height: clamp(220px, 28vw, 320px);
+.record {
+  display: grid;
+  grid-template-rows: 3fr auto 5fr auto;
+  height: calc(100vh - 16.5rem);
+  min-height: 27rem;
+  max-height: 44rem;
+  padding: 0 var(--gutter) 1.5rem;
 }
 
 .record__keys {
-  padding-block: var(--space-md) var(--space-xs);
+  padding: 0.2rem 0 0.2rem 52px;
 }
 
 .record__years {
   display: grid;
-  padding-inline-start: 52px;
+  margin: 0.25rem 0 0 52px;
 }
 
 .record__years p {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 var(--space-sm);
-  padding-block-start: var(--space-xs);
+  gap: 0.75rem;
+  margin-right: 1.75rem;
+  padding-top: 0.4rem;
+  border-top: 2px solid var(--ink);
 }
 
 .record__years b {
-  font-size: var(--text-h3);
-  font-variation-settings: var(--flared);
-  font-weight: var(--weight-display);
+  font-family: var(--display);
+  font-size: 1.75rem;
+  letter-spacing: -0.04em;
 }
 
-.record__years span {
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-}
+/* --- the seasons as two big columns ------------------------------------------------- */
 
-/* --- season against season ---------------------------------------------------- */
-
-.seasons {
-  min-width: 0;
-  margin-block-end: var(--space-lg);
-  font-size: var(--text-md);
-}
-
-.seasons th,
-.seasons td {
-  padding-block: var(--space-md);
-  vertical-align: baseline;
-}
-
-.seasons thead th {
-  font-size: var(--text-h3);
-  font-variation-settings: var(--flared);
-  font-weight: var(--weight-display);
+.seasons th[scope="col"] {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
 }
 
 .seasons thead td {
-  border-block-end: 2px solid var(--color-ink);
+  border-color: var(--ink);
 }
 
 .seasons tbody th {
-  font-weight: var(--weight-text);
+  width: 34%;
+  font-size: 1.25rem;
 }
 
 .seasons tbody td {
-  color: var(--color-disease-ink);
-  font-size: var(--text-figure);
-  font-variation-settings: var(--flared);
-  font-weight: var(--weight-display);
-  letter-spacing: -0.03em;
+  padding-block: 0.7rem;
+  color: var(--rust);
+  font-family: var(--display);
+  font-size: 4.75rem;
+  font-weight: 740;
+  letter-spacing: -0.055em;
   line-height: 1;
-  white-space: nowrap;
-}
-
-.seasons [data-tone="weather"] td {
-  color: var(--color-weather-ink);
 }
 
 .seasons tbody td span {
-  margin-inline-start: 0.12em;
-  font-size: 0.42em;
-  letter-spacing: 0;
+  margin-left: 0.15em;
+  font-size: 0.4em;
+  letter-spacing: -0.02em;
 }
 
-@media (max-width: 699px) {
-  .seasons tbody td {
-    font-size: 1.625rem;
-  }
-
-  .seasons tbody th {
-    font-size: var(--text-sm);
-  }
-
-  .seasons tbody td span {
-    font-size: 0.6em;
-  }
+.seasons [data-tone="weather"] td {
+  color: var(--blue);
 }
-
-/* --- weather against disease ----------------------------------------------------- */
 
 .together {
   display: grid;
-  gap: var(--space-2xl) var(--gap-columns);
-}
-
-.together > * {
-  min-width: 0;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 4rem;
 }
 
 .together__r {
-  color: var(--color-weather-ink);
-  font-size: var(--text-figure);
-  font-variation-settings: var(--flared);
-  font-weight: var(--weight-display);
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.section--tint .choice span {
-  background: var(--color-paper);
-}
-
-.section--tint .choice input:checked + span {
-  background: var(--color-deep);
-}
-
-@media (min-width: 1000px) {
-  .together {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
+  color: var(--blue);
+  font-family: var(--display);
+  font-size: 7rem;
+  font-weight: 760;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
 }
 
 .numbers summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 var(--space-lg);
-  border: 2px solid var(--color-leaf);
-  border-radius: var(--radius);
-  color: var(--color-leaf-hover);
-  font-weight: var(--weight-strong);
-  cursor: pointer;
   list-style: none;
 }
 
-.numbers summary::-webkit-details-marker {
-  display: none;
-}
-
-.numbers summary:hover {
-  background: var(--color-leaf-soft);
-}
-
-.numbers summary:active {
-  background: var(--color-paper-3);
-}
-
 .numbers[open] summary {
-  margin-block-end: var(--space-lg);
-}
-
-/* The week stays in view while the readings scroll sideways on a phone. */
-.numbers tr > :first-child {
-  position: sticky;
-  inset-inline-start: 0;
-  background: var(--color-paper);
+  margin-bottom: 1.25rem;
 }

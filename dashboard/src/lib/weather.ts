@@ -10,10 +10,34 @@ export type Reading = {
 
 export const READINGS: Reading[] = [
   { key: "rainfall", label: "Rain", axis: "Rain in the week, mm", unit: " mm", ticks: [0, 200, 400, 600, 800] },
-  { key: "rh_evening", label: "Evening humidity", axis: "Evening humidity, %", unit: "%", ticks: [60, 70, 80, 90, 100] },
-  { key: "rh_morning", label: "Morning humidity", axis: "Morning humidity, %", unit: "%", ticks: [60, 70, 80, 90, 100] },
-  { key: "tmin", label: "Night low", axis: "Lowest temperature, \u00b0C", unit: " \u00b0C", ticks: [12, 16, 20, 24, 28] },
-  { key: "tmax", label: "Day high", axis: "Highest temperature, \u00b0C", unit: " \u00b0C", ticks: [20, 24, 28, 32, 36] },
+  {
+    key: "rh_evening",
+    label: "Evening humidity",
+    axis: "Evening humidity, %",
+    unit: "%",
+    ticks: [60, 70, 80, 90, 100],
+  },
+  {
+    key: "rh_morning",
+    label: "Morning humidity",
+    axis: "Morning humidity, %",
+    unit: "%",
+    ticks: [60, 70, 80, 90, 100],
+  },
+  {
+    key: "tmin",
+    label: "Night low",
+    axis: "Lowest temperature, \u00b0C",
+    unit: " \u00b0C",
+    ticks: [12, 16, 20, 24, 28],
+  },
+  {
+    key: "tmax",
+    label: "Day high",
+    axis: "Highest temperature, \u00b0C",
+    unit: " \u00b0C",
+    ticks: [20, 24, 28, 32, 36],
+  },
 ];
 
 /** Pearson correlation, or null when there are too few weeks to mean anything. */

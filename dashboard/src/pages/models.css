@@ -1,84 +1,79 @@
-/* The scores sit at the far end of the row, or start their own when there isn't room. */
-.filters:has(.score) {
+/* The same strip of controls, inside a section that already has its margins. */
+.section--deep .filters {
   justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-inline: 0;
+  border-color: var(--rule);
 }
 
 .score {
   display: flex;
-  gap: var(--space-xl);
+  gap: 2.5rem;
 }
 
-.score dt {
-  color: var(--color-on-deep-2);
-  font-size: var(--text-sm);
+.score dt,
+.paper dt {
+  color: var(--ink-soft);
+  font-size: var(--size-label);
 }
 
 .score dd,
 .paper dd {
-  font-size: var(--text-xl);
-  font-variation-settings: var(--flared);
-  font-weight: var(--weight-display);
-  line-height: 1.2;
+  font-family: var(--display);
+  font-size: 2.4rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.chart--wide {
+  height: clamp(20rem, 100vh - 24rem, 32rem);
 }
 
 .scores__bar {
-  width: 34%;
-  padding-inline-start: var(--space-lg);
+  width: 32%;
 }
 
-@media (max-width: 699px) {
-  .scores__bar {
-    display: none;
-  }
-
-  .scores th,
-  .scores td {
-    padding-inline-end: var(--space-sm);
-  }
-
-  .scores tr > :nth-child(4) {
-    padding-inline-end: 0;
-  }
+.scores .signed__bar > span {
+  background: var(--rust);
 }
 
 .outbreak {
   display: grid;
-  gap: var(--space-xl) var(--gap-columns);
-}
-
-.outbreak > * {
-  min-width: 0;
+  grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr);
+  gap: 4rem;
+  align-items: end;
 }
 
 .outbreak__score {
-  color: var(--color-ink);
-  font-size: var(--text-verdict);
-  font-variation-settings: var(--flared);
-  font-weight: var(--weight-display);
-  letter-spacing: -0.05em;
-  line-height: 0.9;
+  font-family: var(--display);
+  font-size: 11rem;
+  font-weight: 780;
+  letter-spacing: -0.07em;
+  line-height: 0.8;
+  margin-bottom: 0.75rem;
 }
 
 .paper {
   display: flex;
-  gap: var(--space-xl);
+  gap: 3rem;
 }
 
-.paper dt {
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
+.tag {
+  font-weight: 600;
+}
+
+.tag--no {
+  color: var(--rust-text);
 }
 
 .limits {
-  max-width: 44ch;
-  margin-block-start: var(--space-2xl);
-  font-size: var(--text-h3);
-  line-height: 1.35;
-}
-
-@media (min-width: 900px) {
-  .outbreak {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    align-items: end;
-  }
+  margin-top: 3rem;
+  max-width: 46ch;
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
 }

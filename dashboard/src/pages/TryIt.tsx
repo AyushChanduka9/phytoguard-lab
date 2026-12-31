@@ -13,6 +13,9 @@ import { pearson } from "../lib/weather";
 import { useLeafStage } from "../scene/useLeafStage";
 import "./try.css";
 
+const PLATE: [string, string] = ["--paper", "--plate-ink"];
+const GROUNDS = { shoots: PLATE, plate: PLATE };
+
 const NAME: Record<string, string> = {
   rainfall: "Rain",
   tmin: "Night low",
@@ -55,7 +58,7 @@ export default function TryIt({ data, params, setParams }: { data: Payload } & P
 
   const stageBox = useRef<HTMLDivElement>(null);
   const table = useRef<HTMLDivElement>(null);
-  const { stage, failed, grid } = useLeafStage(stageBox, table);
+  const { stage, failed, grid } = useLeafStage(stageBox, table, GROUNDS);
 
   useEffect(() => {
     stage?.setRainOver(true);
@@ -71,105 +74,106 @@ export default function TryIt({ data, params, setParams }: { data: Payload } & P
   return (
     <>
       <div className="try">
-        <div className="wrap try__grid">
-          <header className="try__intro">
-            <h1>Set the weather</h1>
-            <p>The lab&rsquo;s straight-line model answers with next week&rsquo;s leaf spot, on a hundred leaves.</p>
-            <p className="try__warning">
-              <span className="tag tag--no">Exploratory</span> It was fitted to {models.split.n_train} weeks at one nursery. It
-              isn&rsquo;t a forecast, and it isn&rsquo;t advice.
+        <header className="try__intro">
+          <h1>Set the weather</h1>
+          <p>The lab&rsquo;s straight-line model answers with next week&rsquo;s leaf spot, on a hundred leaves.</p>
+          <p className="try__warning">
+            <b>Exploratory.</b> It was fitted to {models.split.n_train} weeks at one nursery. It isn&rsquo;t a forecast,
+            and it isn&rsquo;t advice.
+          </p>
+        </header>
+
+        <div className="try__result">
+          <div
+            className="try__scene"
+            ref={stageBox}
+            role="img"
+            aria-label={`One hundred coffee leaves. ${spotted} of them have spots.`}
+          />
+          <div className="try__reading">
+            <p className="try__value" role="status">
+              {fixed(prediction, 1)}
+              <span>%</span>
             </p>
-          </header>
-
-          <div className="try__result">
-            <div
-              className={stage ? "try__scene is-ready" : "try__scene"}
-              ref={stageBox}
-              role="img"
-              aria-label={`One hundred coffee leaves. ${spotted} of them have spots.`}
-            />
-            <div className="try__reading">
-              <p className="try__value" role="status">
-                {fixed(prediction, 1)}
-                <span>%</span>
+            <p className="try__meaning">
+              of leaves with spots, one week later. On 2019 this model was typically {fixed(scores.rmse, 1)} points off.
+            </p>
+            {isWettest && after ? (
+              <p className="try__check">
+                This was the week of {day(wettest.date)}. A week later the nursery counted {fixed(after.incidence, 1)}%.
               </p>
-              <p className="try__meaning">
-                of leaves with spots, one week later. On 2019 this model was typically {fixed(scores.rmse, 1)} points off.
+            ) : null}
+            {outside ? (
+              <p className="try__check">
+                The nursery never counted a week like this. Its record runs from {fixed(fewest, 1)}% to {fixed(most, 1)}
+                %, so don&rsquo;t believe the line out here.
               </p>
-              {isWettest && after ? (
-                <p className="try__check">
-                  This was the week of {day(wettest.date)}. A week later the nursery counted {fixed(after.incidence, 1)}%.
-                </p>
-              ) : null}
-              {outside ? (
-                <p className="try__check">
-                  The nursery never counted a week like this. Its record runs from {fixed(fewest, 1)}% to {fixed(most, 1)}%, so
-                  don&rsquo;t believe the line out here.
-                </p>
-              ) : null}
-            </div>
-            <div className="try__table" ref={table}>
-              {failed ? <FlatLeaves count={prediction} {...grid} /> : null}
-            </div>
+            ) : null}
           </div>
-
-          <form className="try__panel" onSubmit={(event) => event.preventDefault()}>
-            <h2>This week&rsquo;s weather</h2>
-            {model.inputs.map((input) => (
-              <Slider
-                key={input.key}
-                label={NAME[input.key] ?? input.label}
-                unit={input.unit}
-                value={values[input.key]}
-                min={input.min}
-                max={input.max}
-                step={input.step}
-                onChange={(value) => setParams({ [input.key]: String(value) })}
-              />
-            ))}
-            <div className="actions">
-              <button
-                type="button"
-                className="button button--plain"
-                onClick={() => setParams(Object.fromEntries(model.inputs.map((input) => [input.key, null])))}
-              >
-                A typical week
-              </button>
-              <button
-                type="button"
-                className="button button--plain"
-                onClick={() =>
-                  setParams(Object.fromEntries(Object.entries(wettestInputs).map(([key, value]) => [key, String(value)])))
-                }
-              >
-                The wettest week
-              </button>
-            </div>
-          </form>
+          <div className="try__table" ref={table}>
+            {failed ? <FlatLeaves count={prediction} {...grid} /> : null}
+          </div>
         </div>
+
+        <form className="try__panel" onSubmit={(event) => event.preventDefault()}>
+          <h2>This week&rsquo;s weather</h2>
+          {model.inputs.map((input) => (
+            <Slider
+              key={input.key}
+              label={NAME[input.key] ?? input.label}
+              unit={input.unit}
+              value={values[input.key]}
+              min={input.min}
+              max={input.max}
+              step={input.step}
+              onChange={(value) => setParams({ [input.key]: String(value) })}
+            />
+          ))}
+          <div className="actions">
+            <button
+              type="button"
+              className="button"
+              onClick={() => setParams(Object.fromEntries(model.inputs.map((input) => [input.key, null])))}
+            >
+              A typical week
+            </button>
+            <button
+              type="button"
+              className="button"
+              onClick={() =>
+                setParams(Object.fromEntries(Object.entries(wettestInputs).map(([key, value]) => [key, String(value)])))
+              }
+            >
+              The wettest week
+            </button>
+          </div>
+        </form>
       </div>
 
       <Section
         title="Where the number comes from"
         intro={
           <p>
-            The model starts at {fixed(model.intercept, 1)}%, its average for 2018. Each reading then pushes the answer up or
-            down.
+            The model starts at {fixed(model.intercept, 1)}%, its average for 2018. Each reading then pushes the answer
+            up or down.
           </p>
         }
       >
-        <div className="bartable" data-tone="weather">
-          <Table caption="What each reading adds, in percentage points. Coefficients are per standard deviation." narrow>
+        <div>
+          <Table
+            caption="What each reading adds, in percentage points. Coefficients are per standard deviation."
+            narrow
+          >
             <thead>
               <tr>
                 <th scope="col">Reading</th>
-                <th scope="col" className="num bartable__wide">
+                <th scope="col" className="num">
                   Your week
                 </th>
-                <th scope="col" className="num bartable__wide">
+                <th scope="col" className="num">
                   Coefficient
                 </th>
-                <th scope="col" className="bartable__bar" aria-hidden="true">
+                <th scope="col" className="signed__column" aria-hidden="true">
                   <BarScale max={reach} />
                 </th>
                 <th scope="col" className="num">
@@ -180,9 +184,9 @@ export default function TryIt({ data, params, setParams }: { data: Payload } & P
             <tbody>
               <tr>
                 <th scope="row">2018 average</th>
-                <td className="bartable__wide" />
-                <td className="bartable__wide" />
-                <td className="bartable__bar" />
+                <td />
+                <td />
+                <td className="signed__column" />
                 <td className="num">{fixed(model.intercept, 2)}</td>
               </tr>
               {parts.map(({ feature, value }, i) => {
@@ -190,15 +194,10 @@ export default function TryIt({ data, params, setParams }: { data: Payload } & P
                 const coefficient = signed(model.coef[i], 3);
                 return (
                   <tr key={feature}>
-                    <th scope="row">
-                      {NAME[feature] ?? feature}
-                      <span className="bartable__fold">
-                        {reading}, coef. {coefficient}
-                      </span>
-                    </th>
-                    <td className="num bartable__wide">{reading}</td>
-                    <td className="num bartable__wide">{coefficient}</td>
-                    <td className="bartable__bar" aria-hidden="true">
+                    <th scope="row">{NAME[feature] ?? feature}</th>
+                    <td className="num">{reading}</td>
+                    <td className="num">{coefficient}</td>
+                    <td className="signed__column" aria-hidden="true">
                       <SignedBar value={value} max={reach} />
                     </td>
                     <td className="num">{signed(value, 2)}</td>
@@ -207,9 +206,9 @@ export default function TryIt({ data, params, setParams }: { data: Payload } & P
               })}
               <tr className="total">
                 <th scope="row">Prediction</th>
-                <td className="bartable__wide" />
-                <td className="bartable__wide" />
-                <td className="bartable__bar" />
+                <td />
+                <td />
+                <td className="signed__column" />
                 <td className="num">{fixed(prediction, 2)}%</td>
               </tr>
             </tbody>
@@ -256,7 +255,7 @@ function RainPuzzle({ data }: { data: Payload }) {
 
   return (
     <Section tone="tint" title="More rain, fewer spots?">
-      <div className="puzzle">
+      <div className="halves">
         <div className="stack">
           <p>
             Push the rain slider up and the answer falls: {signed(model.coef[at], 2)} points for every{" "}
@@ -264,8 +263,8 @@ function RainPuzzle({ data }: { data: Payload }) {
             {signed(data.weekly.pearson_with_incidence.rainfall, 2)}.
           </p>
           <p>
-            In {season} rain and evening humidity rose together. The line gave humidity the credit and left rain with a small
-            minus. {split.n_train} weeks can&rsquo;t tell the two apart, so the sign isn&rsquo;t a finding.
+            In {season} rain and evening humidity rose together. The line gave humidity the credit and left rain with a
+            small minus. {split.n_train} weeks can&rsquo;t tell the two apart, so the sign isn&rsquo;t a finding.
           </p>
         </div>
         <figure className="figure">
@@ -280,9 +279,22 @@ function RainPuzzle({ data }: { data: Payload }) {
                   domain={[60, 100]}
                   ticks={[60, 70, 80, 90, 100]}
                   unit="%"
-                  label={{ value: "Evening humidity", position: "insideBottom", offset: -18, fill: COLOR.axis, fontSize: 13 }}
+                  label={{
+                    value: "Evening humidity",
+                    position: "insideBottom",
+                    offset: -18,
+                    fill: COLOR.axis,
+                    fontSize: 15,
+                  }}
                 />
-                <YAxis {...AXIS} type="number" dataKey="rainfall" domain={[0, 600]} ticks={[0, 200, 400, 600]} width={44} />
+                <YAxis
+                  {...AXIS}
+                  type="number"
+                  dataKey="rainfall"
+                  domain={[0, 600]}
+                  ticks={[0, 200, 400, 600]}
+                  width={44}
+                />
                 <Tooltip cursor={false} content={<WeatherTip />} />
                 <Scatter data={weeks} fill={COLOR.weather} isAnimationActive={false} />
               </ScatterChart>
