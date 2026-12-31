@@ -23,3 +23,6 @@ third_party/ECC/
 .ecc-agent-data/
 paper/*.pdf
 *.ipynb_checkpoints/
+
+# Hallmark design-tool output (screenshots, run log)
+.hallmark/
