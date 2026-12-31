@@ -7,7 +7,7 @@
 /* The whole page scales with the window, so a laptop and a projector show the same composition. */
 html {
   background: var(--paper);
-  font-size: clamp(13.5px, 1.0417vw, 22px);
+  font-size: clamp(11px, max(1.0417vw, min(13.5px, 1.36vw)), 22px);
   scrollbar-color: var(--rule) var(--paper);
 }
 

@@ -13,7 +13,7 @@ npm run dev --prefix dashboard
 
 Then open <http://localhost:5173>. Opening `index.html` as a file won't work, because the site needs its server.
 
-It is designed for a laptop or a projector, from about 1000 pixels wide. A phone gets the laptop page, zoomed out.
+It is designed for a laptop or a projector. A narrower window, down to about 640 pixels, keeps the same layout with smaller text, and a phone gets the laptop page zoomed out.
 
 The data is already exported. Run these only after the data or a model changes:
 

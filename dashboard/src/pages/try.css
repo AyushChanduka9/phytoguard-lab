@@ -97,3 +97,24 @@
   display: flex;
   gap: 0.75rem;
 }
+
+/* A half-width window: the words go under the number. */
+@media (max-width: 760px) {
+  .try {
+    grid-template-columns: 22rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+  }
+
+  .try__scene {
+    left: calc(var(--gutter) + 23.5rem);
+  }
+
+  .try__reading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .try__value {
+    grid-row: auto;
+    font-size: 7rem;
+  }
+}

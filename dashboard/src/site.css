@@ -58,6 +58,7 @@
 }
 
 .site-nav a {
+  white-space: nowrap;
   padding-block: 0.4rem;
   color: var(--ink);
   font-weight: 500;
