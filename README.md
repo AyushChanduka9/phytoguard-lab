@@ -30,6 +30,21 @@ Open the mock farmer page: [`app/index.html`](app/index.html) (labelled illustra
 
 Do not run `--publication` until `research/decisions/go_nogo.md` says GO.
 
+## The website
+
+A landing page and six pages over this repository's own data and results, laid out for a laptop.
+Node 20 or newer; no Python needed to view it.
+
+```text
+npm install --prefix dashboard
+npm run dev --prefix dashboard
+```
+
+Then open <http://localhost:5173>. The pages read `dashboard/src/data/phytoguard.json`,
+which is committed; `python dashboard/scripts/export_data.py` rewrites it by running the
+models again. See [`dashboard/README.md`](dashboard/README.md) and
+[`docs/OVERVIEW.md`](docs/OVERVIEW.md).
+
 ## What you still cannot finish in code
 
 Extra CCRI nurseries, TNAU blast CSV, CRIDA extract, CDS 0.25° + dewpoint, IMD, HYSPLIT binaries. Send [`research/data/teacher_message.md`](research/data/teacher_message.md).
